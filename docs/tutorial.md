@@ -31,8 +31,8 @@ the box becomes a **Theorem**, listing the axioms the proof rests on.
 
 ## 2. Add a definition
 
-Open `examples/Doubling/Paper.md` in any editor, or use the **Edit** and
-**+ Definition** buttons on the page. Add a Lean block:
+Press **+ Definition** between two cells on the page, or open
+`examples/Doubling/Paper.md` in any editor. Write a Lean block:
 
 ````markdown
 ```lean
@@ -41,7 +41,9 @@ def Doubling.double (n : ℕ) : ℕ := 2 * n
 ```
 ````
 
-Save, and reload the page. The new **Definition** box shows the function's type,
+On the page there is nothing to save: what you type is saved as you type, and
+Lean recomputes the box under the editor. (In your own editor, save and reload
+the page.) The new **Definition** box shows the function's type,
 $\operatorname{double} : \mathbb{N} \to \mathbb{N}$, and its definition,
 $\operatorname{double}(n) \coloneqq 2 \cdot n$. The first line of the `/-- … -/`
 comment is the box's title.

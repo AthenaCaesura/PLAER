@@ -1,14 +1,14 @@
 {
-  "built_at": "2026-11-13T21:28:07.645752+00:00",
+  "built_at": "2026-12-08T17:34:59.288201+00:00",
   "project": "fermat",
   "lean_version": "4.35.0",
   "paper": "examples/Fermat/Paper.md",
   "source": "examples/Fermat/Statements.lean",
   "paper_sha256": "e181ed7b2d7ab2eadd77a9ad9517fef82c275675695d7da13a9a0c81c6ab6410",
   "source_sha256": "334dfb7b3afe2558c13ca4961ea283f145fbdca5662b50f59760b6c07b394e53",
-  "document_sha256": "0c52f2ccc3594e0544cf600c0579c930bb1f3980fab59aaebfa7035135d5daed",
-  "engine_fingerprint": "931ab07675ae9f961daa84c1218f1e91ca9dbcaecf8cc2dbf9807b9652113066",
-  "latex_generated_by": "Plaer/Formula (kernel-checked formulas; Plaer.Formula.parse_render)",
+  "document_sha256": "fcae6832470d123a75f688c86880ea463bf7dca9d6fd9d3f9c64999356dbbcca",
+  "engine_fingerprint": "565ea91a950c2417ef0cc535013a3bf9d6ddfc941b8d495ef2ede41f1e44c139",
+  "latex_generated_by": "Plaer/Latex and examples/Dictionary (each formula read back by Lean)",
   "state": {
     "project": "fermat",
     "title": "Two theorems of Fermat",
@@ -51,7 +51,6 @@
             "sourceModule": "[anonymous]",
             "statementHash": "2894794718",
             "statementLatex": "\\forall n, a, b, c \\in \\mathbb{N},\\; n > 2 \\land a > 0 \\land b > 0 \\land c > 0 \\implies a^{n} + b^{n} \\neq c^{n}",
-            "statementLean": "def Fermat.last_statement : Prop := ∀ (n a b c : ℕ), n > 2 ∧ a > 0 ∧ b > 0 ∧ c > 0 → a ^ n + b ^ n ≠ c ^ n",
             "block": 1,
             "offset": 0,
             "lines": 3,
@@ -72,7 +71,7 @@
                 "command": "lake env lean --json \"dist/fermat/checks/Fermat_last_statement--Fermat_Proofs_last.lean\"",
                 "proofSha256": "905057e9ed6075ef53a061dfffd1b77ed6dd2f1ad1ee1230dfba564a39c5ab93",
                 "statementHash": "2894794718",
-                "wallMs": 1492
+                "wallMs": 14082
               }
             ],
             "statement": true,
@@ -102,7 +101,6 @@
             "sourceModule": "[anonymous]",
             "statementHash": "737928072",
             "statementLatex": "\\forall p \\in \\mathbb{N},\\; \\forall a \\in \\mathbb{Z},\\; \\operatorname{Prime}(p) \\implies a^{p} \\equiv a \\pmod{(p : \\mathbb{Z})}",
-            "statementLean": "def Fermat.little_statement : Prop := ∀ (p : ℕ) (a : ℤ), Nat.Prime p → a ^ p ≡ a [ZMOD ↑p]",
             "block": 2,
             "offset": 0,
             "lines": 3,
@@ -129,7 +127,7 @@
                 "auditUrl": "checks/Fermat_little_statement--Fermat_Proofs_little.json",
                 "command": "lake env lean --json \"dist/fermat/checks/Fermat_little_statement--Fermat_Proofs_little.lean\"",
                 "proofSha256": "824b62109b844117a195bfdade9f84c61998dbc8a414b34f65e9d2fa5ddc1775",
-                "wallMs": 1433
+                "wallMs": 1480
               }
             ],
             "statement": true,

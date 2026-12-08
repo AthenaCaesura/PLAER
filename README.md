@@ -16,8 +16,8 @@
 ## A reader for formal statements
 
 PLAER turns Lean definitions and theorem statements into a readable document.
-Each one appears in a box that switches between **LaTeX** and **Lean**: a
-definition, a conjecture, or a theorem. A claim is a conjecture until one of
+Each one appears in a box, written in LaTeX: a definition, a conjecture, or a
+theorem. A claim is a conjecture until one of
 its proofs is checked, and then it is a theorem, listing the axioms of Lean's
 logic that its proof uses. Readers never have to
 look at a proof: a box only says where its proofs live and whether Lean
@@ -111,10 +111,11 @@ Open **http://127.0.0.1:8767/**. On macOS or Ubuntu, use `python3` if that is
 your Python command. With the server running:
 
 - every play button checks its proof file with Lean;
-- **Edit** on any box changes that part of `Paper.md`; **+ Definition**,
-  **+ Conjecture**, and **+ Markdown** add boxes; boxes can be moved and removed;
-- Lean you type is compiled before it is saved, and rejected with Lean's
-  message if it does not compile.
+- **Edit Lean** (or **Edit**, for Markdown) in a cell's top-right corner opens
+  it; what you type is saved to `Paper.md` as you type, and Lean recomputes the
+  boxes under the editor. **Done** or Esc closes it; **Revert** undoes the edit;
+- **+ Definition**, **+ Conjecture**, **+ Markdown** and **+ Lean** add cells;
+  cells can be moved and removed.
 
 You can equally edit `Paper.md` in your own editor and reload the page.
 Run `python scripts/check.py` to build every example and run every test.

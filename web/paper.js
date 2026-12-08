@@ -13,8 +13,6 @@
   let live = false;        // scripts/serve.py is answering
   let editing = null;      // index of the block being edited, or "new"
   let draft = null;        // a box being added: {kind, text, at}, where `at` is its position
-  let leanEdit = null;     // a declaration being edited in its Lean tab: {name, text}
-  const chosenView = new Map();   // declaration name → the tab last chosen for it
   let removed = null;      // the last removed block, for Undo
   let watching = false;    // polling the server while Lean compiles
   let nextId = 0;
@@ -111,109 +109,29 @@
     }
   }
 
-  // ── The LaTeX / Lean switch shared by every formal box ────────────────────
+  // ── What a formal box shows ───────────────────────────────────────────────
 
-  // Returns the switch and its two panels. Without LaTeX from Lean, the box
-  // opens on its Lean view and says why.
-  // A box's tabs: LaTeX first, then Lean panels such as "Lean" and "Reprint".
+  // A box shows its LaTeX. Without LaTeX from Lean, it says why and shows its
+  // Lean instead. Its Lean is edited with the cell's Edit Lean button.
   function views(name, label, latex, latexError, mathClass, others) {
-    const id = "box-" + nextId++;
-    const toggle = node("div", "view-toggle");
-    toggle.setAttribute("role", "tablist");
-    toggle.setAttribute("aria-label", label);
     const mathPanel = node("div", "definition-panel math-panel");
     const math = node("div", mathClass);
     mathPanel.append(math);
     if (latex) renderLatex(latex, math);
     else math.append(node("p", "latex-missing", "Lean could not typeset this in LaTeX: " +
       String(latexError || "unsupported notation").split("\n")[0]));
-    const all = [{key: "latex", label: "LaTeX", panel: mathPanel}, ...others];
-    const tabs = all.map(({key, label: text, panel}) => {
-      const tab = node("button", "", text);
-      tab.type = "button";
-      tab.id = `${id}-${key}-tab`;
-      tab.dataset.view = key;
-      tab.setAttribute("role", "tab");
-      tab.setAttribute("aria-controls", `${id}-${key}-panel`);
-      panel.id = `${id}-${key}-panel`;
-      panel.setAttribute("role", "tabpanel");
-      panel.setAttribute("aria-labelledby", tab.id);
-      return tab;
-    });
-    function select(view, focus = false) {
-      all.forEach(({key, panel}, index) => {
-        const selected = key === view;
-        tabs[index].setAttribute("aria-selected", String(selected));
-        tabs[index].tabIndex = selected ? 0 : -1;
-        if (selected && focus) tabs[index].focus();
-        panel.hidden = !selected;
-      });
-    }
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => { chosenView.set(name, tab.dataset.view); select(tab.dataset.view); });
-      tab.addEventListener("keydown", event => {
-        const last = tabs.length - 1;
-        const next = {ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1,
-                      Home: 0, End: last}[event.key];
-        if (next !== undefined) {
-          event.preventDefault();
-          chosenView.set(name, tabs[next].dataset.view);
-          select(tabs[next].dataset.view, true);
-        }
-      });
-    });
-    toggle.append(...tabs);
-    const remembered = leanEdit?.name === name ? "lean" : chosenView.get(name);
-    select(all.some(v => v.key === remembered) ? remembered : latex ? "latex" : "lean");
-    return {toggle, mathPanel};
+    for (const {key, panel} of others) panel.hidden = Boolean(latex) || key !== "lean";
+    return {toggle: null, mathPanel};
   }
 
-  // The Lean tab: the declaration exactly as written in the paper. Served by
-  // scripts/serve.py, it can be edited in place; saving replaces those lines.
+  // The declaration's Lean, exactly as written in the paper: shown when it has no LaTeX.
   function leanSourcePanel(item, blockIndex) {
     const panel = node("div", "definition-panel lean-panel");
-    if (leanEdit?.name === item.name) {
-      const area = node("textarea", "cell-editor lean-inline-editor");
-      area.value = leanEdit.text;
-      area.spellcheck = false;
-      area.rows = Math.max(3, leanEdit.text.split("\n").length + 1);
-      area.setAttribute("aria-label", "Lean source of " + item.title);
-      area.addEventListener("input", () => { leanEdit.text = area.value; });
-      const problem = node("pre", "proof-error edit-error");
-      problem.hidden = true;
-      const cancel = () => { leanEdit = null; draw(); };
-      const save = async () => {
-        saveButton.disabled = true;
-        const outcome = await send({op: "replace_lines", index: blockIndex, start: item.offset,
-                                    count: item.lines, text: area.value}, "Saving…");
-        if (outcome === true) return;
-        problem.textContent = outcome;
-        problem.hidden = false;
-        saveButton.disabled = false;
-      };
-      const saveButton = action("Save", save);
-      area.addEventListener("keydown", event => {
-        if (event.key === "Enter" && (event.shiftKey || event.ctrlKey || event.metaKey)) { event.preventDefault(); save(); }
-        if (event.key === "Escape") cancel();
-      });
-      const actions = node("div", "cell-edit-actions");
-      actions.append(saveButton, action("Cancel", cancel), node("span", "cell-shortcut", "Shift+Enter"));
-      panel.append(area, problem, actions);
-      requestAnimationFrame(() => area.focus());
-      return panel;
-    }
     const pre = node("pre");
     const code = node("code", "lean-source");
     highlightLean(code, item.source);
     pre.append(code);
     panel.append(pre);
-    if (live) {
-      const edit = action("Edit", () => { leanEdit = {name: item.name, text: item.source}; chosenView.set(item.name, "lean"); draw(); },
-        "Edit the Lean of " + item.title);
-      edit.classList.add("lean-edit-button");
-      panel.append(edit);
-      pre.addEventListener("dblclick", () => edit.click());
-    }
     return panel;
   }
 
@@ -306,11 +224,8 @@
     const card = node("section", "proof-check");
     card.setAttribute("aria-label", "Claim and proof checks: " + item.title);
     const leanPanel = leanSourcePanel(item, blockIndex);
-    // Lean's own printing of the statement it checks: one line, implicit details shown.
-    const reprintPanel = node("div");
-    reprintPanel.append(node("pre", "theorem-lean", item.statementLean));
     const {toggle, mathPanel} = views(item.name, "Statement representation", item.statementLatex, item.latexError, "theorem-math",
-      [{key: "lean", label: "Lean", panel: leanPanel}, {key: "reprint", label: "Reprint", panel: reprintPanel}]);
+      [{key: "lean", label: "Lean", panel: leanPanel}]);
     card.append(heading("proof-heading", "", "theorem-label", item.title, toggle, sourceLink(item)));
     const eyebrow = card.querySelector(".eyebrow");
     const caveat = node("p", "box-caveat");
@@ -335,7 +250,7 @@
     refreshKind();
     if (item.caption) card.append(caption(item.caption));
     const statement = node("div", "theorem-statement");
-    statement.append(mathPanel, leanPanel, reprintPanel);
+    statement.append(mathPanel, leanPanel);
     card.append(statement);
     if (item.notes && item.notes.length) card.append(notationNotes(item.notes));
 
@@ -420,7 +335,7 @@
     if (block.kind === "markdown") { renderMarkdown(block.text, output); return output; }
     if (block.pending) {
       output.classList.add("lean-pending");
-      output.append(node("p", "lean-pending-note", state.leanError ? "Not compiled: Lean rejected the paper (see above)"
+      output.append(node("p", "lean-pending-note", state.leanError ? "Lean rejected this block. Its error is at the top of the page."
         : "Lean is compiling this box…"));
     }
     for (const item of block.items) {
@@ -454,7 +369,7 @@
         state = latest;
       }
       if (!state.compiling) {
-        if (editing === null && !draft && !leanEdit) draw();
+        draw();
         status.textContent = state.leanError ? "Saved. Lean rejected the paper (see above)" : "Saved and compiled";
       }
     } catch (problem) {
@@ -471,7 +386,6 @@
       state = await api("/api/document", {...request, revision: state.revision});
       editing = null;
       draft = null;
-      leanEdit = null;
       draw();
       status.textContent = "Saved to " + state.paperFile + (state.compiling ? ". Lean is compiling…" : "");
       watch();
@@ -482,8 +396,66 @@
     }
   }
 
+  // The cell being edited. Its text area is kept across redraws, so the cursor
+  // stays where it is while the boxes below it update.
+  let active = null;   // {index, area, original, timer, sending, queued}
+
+  // Write the editor's text to the paper and let Lean recompute, without closing
+  // the editor. Called a moment after typing stops.
+  async function autosave() {
+    if (!active) return;
+    if (active.sending) { active.queued = true; return; }
+    const text = active.area.value;
+    const position = active.index === "new" ? draft.at ?? state.blocks.length : active.index;
+    const request = active.index === "new"
+      ? {op: "insert", index: position, kind: draft.kind, text}
+      : {op: "replace", index: position, text};
+    if (active.index !== "new" && state.blocks[position]?.text === text) return;
+    active.sending = true;
+    status.textContent = "Saving…";
+    try {
+      state = await api("/api/document", {...request, revision: state.revision});
+      if (active.index === "new") { active.index = position; editing = position; draft = null; }
+      active.problem.hidden = true;
+      status.textContent = "Saved to " + state.paperFile + (state.compiling ? ". Lean is recomputing…" : "");
+      draw();
+      watch();
+    } catch (problem) {
+      status.textContent = "Not saved";
+      active.problem.textContent = problem.message;
+      active.problem.hidden = false;
+    } finally {
+      if (active) {
+        active.sending = false;
+        if (active.queued) { active.queued = false; autosave(); }
+      }
+    }
+  }
+
+  // Close the editor, after saving whatever was typed last.
+  async function finish() {
+    if (!active) return;
+    clearTimeout(active.timer);
+    await autosave();
+    while (active?.sending) await new Promise(resolve => setTimeout(resolve, 50));
+    active = null;
+    editing = null;
+    draft = null;
+    draw();
+  }
+
   function editor(block, index) {
     const box = node("div", "cell-edit");
+    if (active && active.index === index) {
+      // the same edit, redrawn: keep the text area, its text, cursor and focus
+      const {area, problem, selection} = active;
+      box.append(area, problem, active.actions);
+      requestAnimationFrame(() => {
+        area.focus();
+        area.setSelectionRange(selection[0], selection[1]);
+      });
+      return box;
+    }
     const area = node("textarea", "cell-editor");
     area.value = block.text;
     area.spellcheck = block.kind === "markdown";
@@ -494,23 +466,32 @@
     area.setAttribute("aria-label", block.kind === "lean" ? "Lean source" : "Markdown source");
     const problem = node("pre", "proof-error edit-error");
     problem.hidden = true;
-    const cancel = () => { editing = null; draft = null; draw(); };
-    const save = async () => {
-      problem.hidden = true;
-      saveButton.disabled = true;
-      const request = index === "new"
-        ? {op: "insert", index: block.at ?? state.blocks.length, kind: block.kind, text: area.value}
-        : {op: "replace", index, text: area.value};
-      const outcome = await send(request, "Saving…");
-      if (outcome !== true) { problem.textContent = outcome; problem.hidden = false; saveButton.disabled = false; }
-    };
-    const saveButton = action(block.kind === "lean" ? "Save" : "Render", save);
-    area.addEventListener("keydown", event => {
-      if (event.key === "Enter" && (event.shiftKey || event.ctrlKey || event.metaKey)) { event.preventDefault(); save(); }
-      if (event.key === "Escape") cancel();
-    });
     const actions = node("div", "cell-edit-actions");
-    actions.append(saveButton, action("Cancel", cancel), node("span", "cell-shortcut", "Shift+Enter"));
+    active = {index, area, problem, actions, original: block.text, timer: null, sending: false,
+              queued: false, selection: [0, 0]};
+    const remember = () => { if (active) active.selection = [area.selectionStart, area.selectionEnd]; };
+    area.addEventListener("input", () => {
+      remember();
+      area.rows = Math.max(5, area.value.split("\n").length + 1);
+      clearTimeout(active.timer);
+      active.timer = setTimeout(autosave, 700);
+    });
+    area.addEventListener("keyup", remember);
+    area.addEventListener("click", remember);
+    area.addEventListener("keydown", event => {
+      if (event.key === "Escape" || (event.key === "Enter" && (event.shiftKey || event.ctrlKey || event.metaKey))) {
+        event.preventDefault();
+        finish();
+      }
+    });
+    const revert = action("Revert", () => {
+      area.value = active.original;
+      remember();
+      clearTimeout(active.timer);
+      autosave();
+    }, "Undo every change made in this editor");
+    actions.append(action("Done", finish), revert,
+      node("span", "cell-shortcut", "Saved as you type · Esc to close"));
     box.append(area, problem, actions);
     requestAnimationFrame(() => area.focus());
     return box;
@@ -520,7 +501,7 @@
     const header = node("div", "cell-heading");
     header.append(node("span", "cell-kind", block.kind === "lean" ? "Lean" : "Markdown"));
     const buttons = node("div", "cell-controls");
-    buttons.append(action("Edit", () => { editing = index; draft = null; draw(); }));
+    buttons.append(action(block.kind === "lean" ? "Edit Lean" : "Edit", async () => { await finish(); editing = index; draft = null; draw(); }));
     for (const [label, offset] of [["↑", -1], ["↓", 1]]) {
       const move = action(label, () => send({op: "move", index, offset}, "Saving…").then(report),
         offset < 0 ? "Move box up" : "Move box down");
@@ -546,7 +527,7 @@
   function adder(at) {
     const bar = node("div", "cell-adder");
     for (const [label, template] of ADDERS) {
-      bar.append(action("+ " + label, () => { draft = {...TEMPLATES[template], at}; editing = "new"; draw(); },
+      bar.append(action("+ " + label, async () => { await finish(); draft = {...TEMPLATES[template], at}; editing = "new"; draw(); },
         `Add a ${label} cell here`));
     }
     return bar;
@@ -582,10 +563,15 @@
       else if (live && !draft) root.append(adder(index));
       const cell = node("section", "block" + (live ? " editable" : ""));
       if (live) cell.append(controls(block, index));
-      if (editing === index) cell.append(editor(block, index));
-      else {
+      if (editing === index) {
+        cell.append(editor(block, index));
+        // what the paper shows for this cell, updated as Lean recomputes
+        const preview = blockContent(block, index);
+        preview.classList.add("cell-preview");
+        cell.append(preview);
+      } else {
         const content = blockContent(block, index);
-        if (live && block.kind === "markdown") content.addEventListener("dblclick", () => { editing = index; draw(); });
+        if (live && block.kind === "markdown") content.addEventListener("dblclick", async () => { await finish(); editing = index; draw(); });
         cell.append(content);
       }
       root.append(cell);

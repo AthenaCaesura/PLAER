@@ -15,7 +15,7 @@ Each HTML file includes its fonts, mathematical renderer, logos, and scripts.
 It works offline on Windows, macOS, and Ubuntu. Clicking an HTML file on GitHub
 shows its source; download it before opening it as a document.
 
-Switch any box between **LaTeX** and **Lean**. Open **Source & proof** on a
+A box shows its LaTeX; one Lean cannot typeset shows its Lean instead. Open **Source & proof** on a
 statement to see its source line, each attached proof file and declaration, the
 generated checker, and the command that reruns the check. Offline pages show
 the checks saved by the last build.
