@@ -1,18 +1,18 @@
 {
-  "built_at": "2026-11-17T14:42:37.199687+00:00",
+  "built_at": "2026-12-10T16:41:29.442232+00:00",
   "project": "basics",
   "lean_version": "4.35.0",
   "paper": "examples/Basics/Paper.md",
   "source": "examples/Basics/Statements.lean",
-  "paper_sha256": "7c611f22fa8a033239bb2eb8481da7c2f2447d83eb3a108e0653ed23d8dd3194",
-  "source_sha256": "8e5950fce3839af852584da3b4fbeca8c16e923b96332966ab06d00e79bd3f07",
-  "document_sha256": "3b06a579ba3ca80a509cd7e41078a63ad55eeabc1b77d8dd495429ab1d658d74",
-  "engine_fingerprint": "931ab07675ae9f961daa84c1218f1e91ca9dbcaecf8cc2dbf9807b9652113066",
+  "paper_sha256": "c6c8ea0caa40c54a1042f4deadcd010c02f93776d45be0e5b684e46a6a3d61e4",
+  "source_sha256": "d1d993a501100c5a1030fc1f4a30cc424b1bc913d55e17d31fb28a318f9954ae",
+  "document_sha256": "a09f303a1b6fc6552a90887ec777402b2aeb06dfd5332d4caf5d46134f219ced",
+  "engine_fingerprint": "a26483aaf3a3debe6e8e04f5716a34d4d208777dbe5801f09506124edac256e0",
   "latex_generated_by": "Plaer/Latex and examples/Dictionary (each formula read back by Lean)",
   "state": {
     "project": "basics",
     "title": "Theorems, conjectures, and definitions",
-    "revision": "7c611f22fa8a033239bb2eb8481da7c2f2447d83eb3a108e0653ed23d8dd3194",
+    "revision": "c6c8ea0caa40c54a1042f4deadcd010c02f93776d45be0e5b684e46a6a3d61e4",
     "paperFile": "examples/Basics/Paper.md",
     "paperUrl": "sources/Paper.md",
     "sourceFile": "examples/Basics/Statements.lean",
@@ -104,19 +104,19 @@
       },
       {
         "kind": "lean",
-        "text": "/-- A monoid -/\nclass Basics.Monoid (α : Type) where\n  op : α → α → α\n  unit : α\n  op_assoc : ∀ a b c : α, op (op a b) c = op a (op b c)\n  op_unit : ∀ a : α, op a unit = a",
+        "text": "/-- A monoid -/\nclass Basics.Monoid (α : Type) where\n  op : α → α → α\n  op_assoc : ∀ a b c : α, op (op a b) c = op a (op b c)\n  unit : α\n  op_unit : ∀ a : α, op a unit = a",
         "line": 40,
         "items": [
           {
             "type": "declaration",
             "doc": "A monoid",
             "kind": "definition",
-            "latex": "\\begin{aligned}\\operatorname{op} &: (\\alpha, \\alpha) \\to \\alpha \\\\ \\operatorname{unit} &: \\alpha \\\\ \\operatorname{op\\_assoc} &: \\forall a, b, c \\in \\alpha,\\; \\operatorname{op}(\\operatorname{op}(a, b), c) = \\operatorname{op}(a, \\operatorname{op}(b, c)) \\\\ \\operatorname{op\\_unit} &: \\forall a \\in \\alpha,\\; \\operatorname{op}(a, \\operatorname{unit}) = a\\end{aligned}",
+            "latex": "\\begin{aligned}\\operatorname{op} &: (\\alpha, \\alpha) \\to \\alpha \\\\ \\operatorname{op\\_assoc} &: \\forall a, b, c \\in \\alpha,\\; \\operatorname{op}(\\operatorname{op}(a, b), c) = \\operatorname{op}(a, \\operatorname{op}(b, c)) \\\\ \\operatorname{unit} &: \\alpha \\\\ \\operatorname{op\\_unit} &: \\forall a \\in \\alpha,\\; \\operatorname{op}(a, \\operatorname{unit}) = a\\end{aligned}",
             "leanVersion": "4.35.0",
             "line": 40,
             "name": "Basics.Monoid",
             "signatureLatex": "\\operatorname{Monoid}(\\alpha) : \\mathbf{Type} \\quad \\text{for } \\alpha : \\mathbf{Type}",
-            "source": "/-- A monoid -/\nclass Basics.Monoid (α : Type) where\n  op : α → α → α\n  unit : α\n  op_assoc : ∀ a b c : α, op (op a b) c = op a (op b c)\n  op_unit : ∀ a : α, op a unit = a",
+            "source": "/-- A monoid -/\nclass Basics.Monoid (α : Type) where\n  op : α → α → α\n  op_assoc : ∀ a b c : α, op (op a b) c = op a (op b c)\n  unit : α\n  op_unit : ∀ a : α, op a unit = a",
             "block": 3,
             "offset": 0,
             "lines": 6,
@@ -177,7 +177,6 @@
             "sourceModule": "[anonymous]",
             "statementHash": "1159243920",
             "statementLatex": "\\forall n \\in \\mathbb{N},\\; n > 2 \\land 2 \\mid n \\implies (\\exists p, q \\in \\mathbb{N},\\; \\operatorname{Prime}(p) \\land \\operatorname{Prime}(q) \\land p + q = n)",
-            "statementLean": "def Basics.goldbach : Prop := ∀ (n : ℕ), n > 2 ∧ 2 ∣ n → ∃ p q, Nat.Prime p ∧ Nat.Prime q ∧ p + q = n",
             "block": 5,
             "offset": 0,
             "lines": 3,
@@ -209,7 +208,6 @@
             "sourceModule": "[anonymous]",
             "statementHash": "538884409",
             "statementLatex": "\\forall n \\in \\mathbb{N},\\; \\operatorname{Prime}(n^{2} + n + 41)",
-            "statementLean": "def Basics.euler_statement : Prop := ∀ (n : ℕ), Nat.Prime (n ^ 2 + n + 41)",
             "block": 6,
             "offset": 0,
             "lines": 2,
@@ -230,7 +228,7 @@
                 "command": "lake env lean --json \"dist/basics/checks/Basics_euler_statement--Basics_Proofs_euler.lean\"",
                 "proofSha256": "4a845a55570bfe2d5f9e9722a15ab7427b089c16d2cc533e2d808944aa44c61e",
                 "statementHash": "538884409",
-                "wallMs": 852
+                "wallMs": 3113
               },
               {
                 "file": "proofs/Missing.lean",
@@ -253,7 +251,7 @@
       },
       {
         "kind": "markdown",
-        "text": "## Theorem\n\nA `-- proof:` line attaches a proof file to a claim. When a play button checks a proof, Lean has proved the claim and the box says **Theorem**. If the check happened earlier, for example when this page was built, the box says so; press play to check it again.\n\nEvery proof rests on the axioms of Lean's logic, and the box lists the ones its proof uses. A claim can have several proofs. Gauss's formula for the triangular numbers defined above has two, both from that definition:",
+        "text": "## Theorem\n\nA `-- proof:` line attaches a proof file to a claim. When a play button checks a proof, Lean has proved the claim and the box says **Theorem**. If the check happened earlier, for example when this page was built, the box says so; press play to check it again.\n\nA proof may use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`); a check that finds any other axiom fails. A claim can have several proofs. Gauss's formula for the triangular numbers defined above has two, both from that definition:",
         "line": 76
       },
       {
@@ -271,7 +269,6 @@
             "sourceModule": "[anonymous]",
             "statementHash": "985449252",
             "statementLatex": "\\forall n \\in \\mathbb{N},\\; 2 \\cdot \\operatorname{triangle}(n) = n \\cdot (n + 1)",
-            "statementLean": "def Basics.gauss_statement : Prop := ∀ (n : ℕ), 2 * Basics.triangle n = n * (n + 1)",
             "block": 7,
             "offset": 0,
             "lines": 2,
@@ -298,7 +295,7 @@
                 "auditUrl": "checks/Basics_gauss_statement--Basics_Proofs_gauss_by_induction.json",
                 "command": "lake env lean --json \"dist/basics/checks/Basics_gauss_statement--Basics_Proofs_gauss_by_induction.lean\"",
                 "proofSha256": "96515dbe612a0109894bdec72640e0c6ad68a80ee4bf0ed529237a3c83900c47",
-                "wallMs": 852
+                "wallMs": 1555
               },
               {
                 "file": "proofs/Gauss.lean",
@@ -322,7 +319,7 @@
                 "auditUrl": "checks/Basics_gauss_statement--Basics_Proofs_gauss_by_steps.json",
                 "command": "lake env lean --json \"dist/basics/checks/Basics_gauss_statement--Basics_Proofs_gauss_by_steps.lean\"",
                 "proofSha256": "96515dbe612a0109894bdec72640e0c6ad68a80ee4bf0ed529237a3c83900c47",
-                "wallMs": 1315
+                "wallMs": 1449
               }
             ],
             "statement": true,
@@ -352,7 +349,6 @@
             "sourceModule": "[anonymous]",
             "statementHash": "1879992750",
             "statementLatex": "\\operatorname{goldbach} \\implies (\\exists p, q \\in \\mathbb{N},\\; \\operatorname{Prime}(p) \\land \\operatorname{Prime}(q) \\land p + q = 100)",
-            "statementLean": "def Basics.hundred_statement : Prop := Basics.goldbach → ∃ p q, Nat.Prime p ∧ Nat.Prime q ∧ p + q = 100",
             "block": 8,
             "offset": 0,
             "lines": 3,
@@ -377,7 +373,7 @@
                 "auditUrl": "checks/Basics_hundred_statement--Basics_Proofs_hundred.json",
                 "command": "lake env lean --json \"dist/basics/checks/Basics_hundred_statement--Basics_Proofs_hundred.lean\"",
                 "proofSha256": "3af2be9df859035b97d7eac4979b968fedba0f3bca9eb7424f350ab48ffbd738",
-                "wallMs": 1275
+                "wallMs": 1309
               }
             ],
             "statement": true,
@@ -394,36 +390,35 @@
       },
       {
         "kind": "lean",
-        "text": "instance : Inhabited Basics.Point := ⟨⟨0, 0⟩⟩\n\ninstance : Basics.Monoid ℕ := ⟨(· + ·), 0, Nat.add_assoc, Nat.add_zero⟩\n\nexample : Basics.triangle 4 = 10 := by simp [Basics.triangle, Finset.sum_range_succ]",
+        "text": "instance : Inhabited Basics.Point := ⟨⟨0, 0⟩⟩\n\ninstance : Basics.Monoid ℕ where\n  op := (· + ·)\n  unit := 0\n  op_assoc := Nat.add_assoc\n  op_unit := Nat.add_zero\n\nexample : Basics.triangle 4 = 10 := by simp [Basics.triangle, Finset.sum_range_succ]",
         "line": 105,
         "items": [
           {
             "type": "code",
-            "text": "instance : Inhabited Basics.Point := ⟨⟨0, 0⟩⟩\n\ninstance : Basics.Monoid ℕ := ⟨(· + ·), 0, Nat.add_assoc, Nat.add_zero⟩\n\nexample : Basics.triangle 4 = 10 := by simp [Basics.triangle, Finset.sum_range_succ]"
+            "text": "instance : Inhabited Basics.Point := ⟨⟨0, 0⟩⟩\n\ninstance : Basics.Monoid ℕ where\n  op := (· + ·)\n  unit := 0\n  op_assoc := Nat.add_assoc\n  op_unit := Nat.add_zero\n\nexample : Basics.triangle 4 = 10 := by simp [Basics.triangle, Finset.sum_range_succ]"
           }
         ]
       },
       {
         "kind": "markdown",
         "text": "## Not allowed in a paper\n\nA paper states claims; proofs live in proof files. Lean refuses to build a paper that contains:\n\n- a `theorem`, because a `theorem` carries its proof. Write it as a conjecture with a `-- proof:` line; it shows as a theorem once that proof is checked.\n- an `axiom`, because every proof could then quietly assume it. Write it as a conjecture, and put it in the claims that depend on it, as above.\n- `sorry`, which would pretend a claim is proved.\n\nThis sample is not compiled:\n\n```lean ignore\ntheorem Basics.zero_add (n : ℕ) : 0 + n = n := by simp      -- refused: the proof belongs in a proof file\naxiom Basics.goldbach_holds : Basics.goldbach                -- refused: an unproved assumption\ndef Basics.half : ℕ → ℕ := sorry                            -- refused: sorry\n```\n\n## Notation\n\nThe LaTeX view knows common notation, such as sums, binomial coefficients, and trigonometric functions. Two examples, proved in `proofs/Notation.lean`:",
-        "line": 112
+        "line": 116
       },
       {
         "kind": "lean",
         "text": "/-- Pascal's rule -/\ndef Basics.pascal_statement : Prop :=\n  ∀ n k : ℕ, Nat.choose (n + 1) (k + 1) = Nat.choose n k + Nat.choose n (k + 1)\n-- proof: proofs/Notation.lean Basics.Proofs.pascal\n\n/-- The Pythagorean identity -/\ndef Basics.sin_cos_statement : Prop := ∀ x : ℝ, Real.sin x ^ 2 + Real.cos x ^ 2 = 1\n-- proof: proofs/Notation.lean Basics.Proofs.sin_cos",
-        "line": 133,
+        "line": 137,
         "items": [
           {
             "type": "declaration",
             "doc": "Pascal's rule",
             "kind": "candidate",
             "leanVersion": "4.35.0",
-            "line": 133,
+            "line": 137,
             "name": "Basics.pascal_statement",
             "sourceModule": "[anonymous]",
             "statementHash": "2248319565",
             "statementLatex": "\\forall n, k \\in \\mathbb{N},\\; \\binom{n + 1}{k + 1} = \\binom{n}{k} + \\binom{n}{k + 1}",
-            "statementLean": "def Basics.pascal_statement : Prop := ∀ (n k : ℕ), (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)",
             "block": 10,
             "offset": 0,
             "lines": 3,
@@ -446,7 +441,7 @@
                 "auditUrl": "checks/Basics_pascal_statement--Basics_Proofs_pascal.json",
                 "command": "lake env lean --json \"dist/basics/checks/Basics_pascal_statement--Basics_Proofs_pascal.lean\"",
                 "proofSha256": "ea7b7e0bcc1983121cd858704015a06af628e0a6eb90fee483a3d9fc81fe338d",
-                "wallMs": 1273
+                "wallMs": 1398
               }
             ],
             "statement": true,
@@ -459,12 +454,11 @@
             "doc": "The Pythagorean identity",
             "kind": "candidate",
             "leanVersion": "4.35.0",
-            "line": 138,
+            "line": 142,
             "name": "Basics.sin_cos_statement",
             "sourceModule": "[anonymous]",
             "statementHash": "1396079601",
             "statementLatex": "\\forall x \\in \\mathbb{R},\\; \\sin(x)^{2} + \\cos(x)^{2} = 1",
-            "statementLean": "def Basics.sin_cos_statement : Prop := ∀ (x : ℝ), Real.sin x ^ 2 + Real.cos x ^ 2 = 1",
             "block": 10,
             "offset": 5,
             "lines": 2,
@@ -491,7 +485,7 @@
                 "auditUrl": "checks/Basics_sin_cos_statement--Basics_Proofs_sin_cos.json",
                 "command": "lake env lean --json \"dist/basics/checks/Basics_sin_cos_statement--Basics_Proofs_sin_cos.lean\"",
                 "proofSha256": "ea7b7e0bcc1983121cd858704015a06af628e0a6eb90fee483a3d9fc81fe338d",
-                "wallMs": 1306
+                "wallMs": 1467
               }
             ],
             "statement": true,

@@ -1,4 +1,6 @@
 """The paper format: blocks, the line-for-line Lean file, and browser edits. No Lean needed."""
+import re
+
 from _support import ROOT
 import paper
 import new
@@ -90,7 +92,7 @@ for folder in sorted((ROOT / "examples").iterdir()):
 # A new paper is registered in the Examples library, once.
 lakefile = (ROOT / "lakefile.toml").read_text(encoding="utf-8")
 registered = new.register(lakefile, "Primes")
-assert 'roots = ["Basics", "Fermat", "Primes"]' in registered and '"Primes.+"]' in registered, registered
+assert re.search(r'^roots = \[.*"Primes"\]$', registered, re.M) and '"Primes.+"]' in registered, registered
 assert new.register(registered, "Primes") == registered
 assert registered.count("Primes") == 2 and "TestFixtures" in registered
 template = new.PAPER.format(title="T", name="Primes")

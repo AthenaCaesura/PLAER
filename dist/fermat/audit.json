@@ -22,7 +22,7 @@
       "command": "lake env lean --json \"dist/fermat/checks/Fermat_last_statement--Fermat_Proofs_last.lean\"",
       "proofSha256": "905057e9ed6075ef53a061dfffd1b77ed6dd2f1ad1ee1230dfba564a39c5ab93",
       "statementHash": "2894794718",
-      "wallMs": 14082
+      "wallMs": 1677
     },
     {
       "file": "proofs/Little.lean",
@@ -46,7 +46,7 @@
       "auditUrl": "checks/Fermat_little_statement--Fermat_Proofs_little.json",
       "command": "lake env lean --json \"dist/fermat/checks/Fermat_little_statement--Fermat_Proofs_little.lean\"",
       "proofSha256": "824b62109b844117a195bfdade9f84c61998dbc8a414b34f65e9d2fa5ddc1775",
-      "wallMs": 1480
+      "wallMs": 1454
     }
   ]
 }

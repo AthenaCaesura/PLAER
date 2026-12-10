@@ -27,7 +27,7 @@ Lean has: definitions, and claims, which are conjectures until proved.
 | any `def` that is not a claim | A **Definition** box: its type, such as `triangle : ℕ → ℕ`, then its formula, with a Lean view. |
 | `structure`, `class`, `inductive` | A **Definition** box with its type, then its fields (structure, class) or constructors (inductive), each with its type. |
 | `def name : Prop := ...` (a proposition) | A **Conjecture** box, with a play button for each attached proof. |
-| the same, once a play button proves it | A **Theorem** box. It lists the axioms of Lean's logic its proof uses, and says so if the proof was checked earlier, such as when the page was built. |
+| the same, once a play button proves it | A **Theorem** box. It says so if the proof was checked earlier, such as when the page was built. |
 | anything else: imports, `instance`, notation rules, `example`, ... | One folded **Lean** line. |
 
 A `theorem` in the paper is an error, because a `theorem` carries its proof:
@@ -39,10 +39,10 @@ error too. A proof may use only Lean's own axioms (`propext`,
 come before all other Lean, and the editor refuses to move a box above them.
 
 Every box's LaTeX is read back by Lean through the
-[dictionary](../examples/Dictionary/Paper.md), and must be exactly the
-declaration. A paper imports it with `import Dictionary.Statements`. A claim that
+definitions in the [dictionary](../examples/Dictionary/Paper.md), and must be
+exactly the declaration. A paper imports it with `import Dictionary.Statements`. A claim that
 uses something with no entry shows "No LaTeX" with the Lean view; add an entry
-with `latex_notation` to the dictionary paper.
+with `latex_notation`, in the paper or in the dictionary paper.
 
 Write Lean the way it should read: state each claim about values, with every
 variable and its type quantified up front, and hypotheses joined with `∧` before
@@ -103,11 +103,11 @@ supported in proof files.
 
 Names the paper defines print as themselves: a claim that uses
 `Basics.triangle n` reads $\operatorname{triangle}(n)$. A Mathlib name needs a
-dictionary entry, for example:
+notation definition, for example:
 
 ```lean
 /-- The number of ways to choose k things from n -/
-latex_notation Dictionary.choose (n k : ℕ) := Nat.choose n k as:max "\\binom{" n:0 "}{" k:0 "}"
+latex_notation choose (n k : ℕ) := Nat.choose n k as:max "\\binom{" n:0 "}{" k:0 "}"
 ```
 
 ## Write useful notes

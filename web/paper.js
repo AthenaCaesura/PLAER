@@ -155,29 +155,6 @@
 
   // ── Definition boxes ──────────────────────────────────────────────────────
 
-  // A dictionary entry: a piece of LaTeX, and the Lean it means. Every formula
-  // in every paper is read back by Lean through these entries.
-  function notationBox(item, blockIndex) {
-    const card = node("section", "definition notation");
-    card.setAttribute("aria-label", item.title);
-    const leanPanel = leanSourcePanel(item, blockIndex);
-    const meaning = node("p", "notation-meaning");
-    meaning.append("Means, in Lean: ", node("code", "", item.meaningLean));
-    if (item.leanFunction && item.leanFunction !== item.meaningLean) {
-      meaning.append(", that is ", node("code", "", item.leanFunction));
-    }
-    meaning.append(", with ", node("code", "", item.typeLean));
-    const {toggle, mathPanel} = views(item.name, "Notation representation", item.formLatex, null, "display-math",
-      [{key: "lean", label: "Lean", panel: leanPanel}]);
-    mathPanel.append(meaning);
-    card.append(heading("definition-heading", "Notation", "", item.title, toggle, sourceLink(item)));
-    const body = node("div", "definition-body");
-    body.append(mathPanel, leanPanel);
-    card.append(body);
-    return card;
-  }
-
-
   function definitionBox(item, blockIndex) {
     const card = node("section", "definition");
     card.setAttribute("aria-label", item.title);
@@ -191,6 +168,15 @@
         const signature = node("div", "display-math definition-signature");
         renderLatex(item.signatureLatex, signature);
         mathPanel.prepend(signature);
+      }
+      // A dictionary entry: its LaTeX form, defined as this Lean.
+      if (item.meaningLean) {
+        const meaning = node("p", "notation-meaning");
+        meaning.append("Defined in Lean as ", node("code", "", item.meaningLean));
+        if (item.leanFunction && item.leanFunction !== item.meaningLean) {
+          meaning.append(", that is ", node("code", "", item.leanFunction));
+        }
+        mathPanel.append(meaning);
       }
       card.append(heading("definition-heading", "Definition", "", item.title, toggle, sourceLink(item)));
       body.append(mathPanel, leanPanel);
@@ -219,7 +205,8 @@
   // whether Lean accepts it; proof bodies are never embedded in the card.
 
   // A claim is a conjecture until one of its proofs is checked; then it is a
-  // theorem, and it lists the axioms of Lean's own logic its proof rests on.
+  // theorem. Axioms are not shown: Plaer/Check.lean fails any proof that uses
+  // an axiom beyond Lean's standard three (propext, Classical.choice, Quot.sound).
   function statementBox(item, blockIndex) {
     const card = node("section", "proof-check");
     card.setAttribute("aria-label", "Claim and proof checks: " + item.title);
@@ -235,12 +222,6 @@
       const notes = [];
       if (proved.length) {
         if (!proved.some(proof => proof.checkedNow)) notes.push("Proved by an earlier check. Press play to check it again.");
-        // The proof that needs the fewest axioms is the one to cite.
-        const fewest = proved.map(proof => proof.result.axioms || []).sort((a, b) => a.length - b.length)[0];
-        // Every proof uses Lean's core logic (its type theory, with induction on
-        // types such as ℕ); these are the axioms some proofs add on top of it.
-        notes.push(fewest.length ? "Rests on Lean's core logic and the axioms " + fewest.join(", ") + "."
-          : "Rests on Lean's core logic alone, with no added axioms.");
       }
       eyebrow.textContent = proved.length ? "Theorem" : "Conjecture";
       card.dataset.kind = eyebrow.textContent.toLowerCase();
@@ -340,7 +321,6 @@
     }
     for (const item of block.items) {
       output.append(item.type === "code" ? codeBlock(item)
-        : item.kind === "notation" ? notationBox(item, index)
         : item.statement ? statementBox(item, index) : definitionBox(item, index));
     }
     return output;

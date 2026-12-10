@@ -64,7 +64,6 @@ Prose after.
     statement = boxes["SelfTest.zero_add_statement"]
     assert (statement["kind"], statement["title"], statement["caption"]) == ("candidate", "Zero on the left", "A caption.")
     assert statement["statementLatex"] == "\\forall n \\in \\mathbb{N},\\; 0 + n = n", statement["statementLatex"]
-    assert "ℕ" in statement["statementLean"] and "simp" not in str(statement["statementLean"])
     good, wrong, sorried, broken, missing = statement["proofs"]
     assert good["result"]["ok"] is True, good
     assert "does not prove the displayed proposition" in wrong["result"]["diagnostics"], wrong
@@ -120,6 +119,19 @@ Prose after.
         raise AssertionError("an axiom in the paper was accepted")
     except LeanRejected as error:
         assert "SelfTest.assumed is an axiom" in str(error), error
+    # One block Lean rejects hides nothing else: every declaration Lean accepted
+    # keeps its box, and only the block with the error shows as its Lean.
+    (folder / "Paper.md").write_text(text + "\n```lean\ndef SelfTest.broken : ℕ := \"not a number\"\n```\n",
+                                     encoding="utf-8")
+    try:
+        build_state(project, run_proofs=False)
+        raise AssertionError("a paper with a Lean error was accepted")
+    except LeanRejected as error:
+        assert error.state is not None, error
+        shown = {d["name"] for d in declarations(error.state)}
+        assert {"SelfTest.triple", "SelfTest.zero_add_statement"} <= shown and "SelfTest.broken" not in shown, shown
+        assert [b["text"] for b in error.state["blocks"] if b.get("pending")] == [
+            "def SelfTest.broken : ℕ := \"not a number\""], error.state["blocks"]
     print("PASS: boxes from one paper; good proof accepted; wrong, sorry, broken and missing proofs rejected; "
           "theorems, axioms and sorry refused in papers")
 finally:

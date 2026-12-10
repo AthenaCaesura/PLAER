@@ -40,8 +40,8 @@ structure Basics.Point where
 /-- A monoid -/
 class Basics.Monoid (α : Type) where
   op : α → α → α
-  unit : α
   op_assoc : ∀ a b c : α, op (op a b) c = op a (op b c)
+  unit : α
   op_unit : ∀ a : α, op a unit = a
 -- ```
 
@@ -77,7 +77,7 @@ def Basics.euler_statement : Prop := ∀ n : ℕ, (n ^ 2 + n + 41).Prime
 
 -- A `-- proof:` line attaches a proof file to a claim. When a play button checks a proof, Lean has proved the claim and the box says **Theorem**. If the check happened earlier, for example when this page was built, the box says so; press play to check it again.
 
--- Every proof rests on the axioms of Lean's logic, and the box lists the ones its proof uses. A claim can have several proofs. Gauss's formula for the triangular numbers defined above has two, both from that definition:
+-- A proof may use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`); a check that finds any other axiom fails. A claim can have several proofs. Gauss's formula for the triangular numbers defined above has two, both from that definition:
 
 -- ```lean
 /-- Gauss's formula -/
@@ -104,7 +104,11 @@ def Basics.hundred_statement : Prop :=
 -- ```lean
 instance : Inhabited Basics.Point := ⟨⟨0, 0⟩⟩
 
-instance : Basics.Monoid ℕ := ⟨(· + ·), 0, Nat.add_assoc, Nat.add_zero⟩
+instance : Basics.Monoid ℕ where
+  op := (· + ·)
+  unit := 0
+  op_assoc := Nat.add_assoc
+  op_unit := Nat.add_zero
 
 example : Basics.triangle 4 = 10 := by simp [Basics.triangle, Finset.sum_range_succ]
 -- ```

@@ -22,7 +22,16 @@ REPORT_MARKER = "PLAER_REPORT="
 
 
 class LeanRejected(ValueError):
-    """The paper's Lean does not compile. The message names lines of the paper."""
+    """The paper's Lean does not compile. The message names lines of the paper.
+
+    When Lean got through the paper, `state` is the document anyway: every
+    declaration Lean accepted has its box, and each block with an error shows
+    as its Lean, marked rejected. Otherwise `state` is None.
+    """
+
+    def __init__(self, message: str, found: list[dict] | None = None, rejected: set[int] = frozenset()):
+        super().__init__(message)
+        self.found, self.rejected, self.state = found, rejected, None
 
 
 def engine_fingerprint() -> str:
@@ -121,19 +130,20 @@ def declarations(project: Project, blocks: list[paper.Block], compile: bool = Tr
         env, messages = session.paper(imports, body)
     except ImportFailed as error:
         raise LeanRejected(f"{project.paper.name}: the imports do not load:\n{error}")
-    errors = [f"{project.paper.name}:{m['pos']['line']}: {m['data']}"
-              for m in messages if m.get("severity") == "error"]
+    # Each problem is (paper line, message). Lean goes on after an error, so the
+    # declarations it accepted are still described, and keep their boxes.
+    problems = [(m["pos"]["line"], m["data"]) for m in messages if m.get("severity") == "error"]
     # A paper states claims; `sorry` would quietly pretend one is proved.
-    sorries = [f"{project.paper.name}:{m['pos']['line']}: `sorry` is not allowed in a paper"
-               for m in messages if m.get("severity") == "warning" and "sorry" in m.get("data", "")]
-    if errors:
-        raise LeanRejected("\n\n".join(errors))
+    problems += [(m["pos"]["line"], "`sorry` is not allowed in a paper")
+                 for m in messages if m.get("severity") == "warning" and "sorry" in m.get("data", "")]
     messages = session.command(
         f'run_meta do\n  let report ← Plaer.localReport\n  Lean.logInfo m!"{REPORT_MARKER}{{report.compress}}"', env)
     if project.source.read_text(encoding="utf-8") != expected:
         raise StaleSource("The paper changed during the compile")
     reports = [m["data"][len(REPORT_MARKER):] for m in messages if m["data"].startswith(REPORT_MARKER)]
     if len(reports) != 1:
+        if problems:
+            raise LeanRejected(rejection(project, problems))
         errors = [m["data"] for m in messages if m.get("severity") == "error"]
         raise RuntimeError("Lean could not describe the paper's declarations:\n" + "\n".join(errors)[-3000:])
     found = json.loads(reports[0])
@@ -143,21 +153,32 @@ def declarations(project: Project, blocks: list[paper.Block], compile: bool = Tr
                "axiom": "{name} is an axiom: an assumption nothing proves, which every proof could use. "
                         "Make it a conjecture, `def {name} : Prop := ...`, and put it in the claims that "
                         "depend on it: `def Q : Prop := {name} → ...`"}
-    problems = [f"{project.paper.name}:{d['line']}: " + refused[d["kind"]].format(name=d["name"])
-                for d in found if d["kind"] in refused] + sorries
-    if problems:
-        raise LeanRejected("\n\n".join(problems))
+    problems += [(d["line"], refused[d["kind"]].format(name=d["name"])) for d in found if d["kind"] in refused]
     for declaration in found:
-        index = next(i for i, block in enumerate(lean_blocks)
-                     if block.line <= declaration["line"] < block.line + block.text.count("\n") + 1)
+        index = block_at(lean_blocks, declaration["line"])
         declaration["block"] = index
         declaration["offset"] = declaration["line"] - lean_blocks[index].line
         declaration["lines"] = declaration.pop("endLine") - declaration["line"] + 1
+    if problems:
+        # A block with a problem shows as its Lean; every other block keeps its boxes.
+        rejected = {block_at(lean_blocks, line) for line, _ in problems} - {None}
+        raise LeanRejected(rejection(project, problems),
+                           [d for d in found if d["block"] not in rejected], rejected)
     temporary = cache.with_suffix(".tmp")
     temporary.write_text(json.dumps({"key": key, "texts": [b.text for b in lean_blocks],
                                      "declarations": found}, ensure_ascii=False), encoding="utf-8")
     temporary.replace(cache)
     return found, set(), True
+
+
+def block_at(lean_blocks: list[paper.Block], line: int) -> int | None:
+    """The lean block holding a line of the paper."""
+    return next((i for i, block in enumerate(lean_blocks)
+                 if block.line <= line < block.line + block.text.count("\n") + 1), None)
+
+
+def rejection(project: Project, problems: list[tuple[int, str]]) -> str:
+    return "\n\n".join(f"{project.paper.name}:{line}: {text}" for line, text in sorted(problems))
 
 
 def reuse(saved: dict | None, lean_blocks: list[paper.Block]) -> tuple[list[dict], set[int]]:
@@ -271,7 +292,19 @@ def build_state(project: Project, run_proofs: bool, log=lambda _: None, compile:
     markdown = project.paper.read_text(encoding="utf-8")
     blocks = paper.parse(markdown)
     write_statements(project, markdown)
-    found, pending, compiled = declarations(project, blocks, compile=compile or run_proofs)
+    try:
+        found, pending, compiled = declarations(project, blocks, compile=compile or run_proofs)
+    except LeanRejected as rejected:
+        if rejected.found is not None and not run_proofs:
+            rejected.state = document_state(project, markdown, blocks, rejected.found, rejected.rejected,
+                                            False, run_proofs, log)
+        raise
+    return document_state(project, markdown, blocks, found, pending, compiled, run_proofs, log)
+
+
+def document_state(project: Project, markdown: str, blocks: list[paper.Block], found: list[dict],
+                   pending: set[int], compiled: bool, run_proofs: bool, log) -> dict:
+    """The document from Lean's report. A pending block shows as its Lean."""
     attach_proofs(blocks, found, pending)
 
     results = Results(project, paper.lean_fingerprint(blocks) + engine_fingerprint())

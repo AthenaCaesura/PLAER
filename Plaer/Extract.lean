@@ -37,13 +37,8 @@ meta def statementReport (name : Name) : MetaM Json := do
   let proposition ← statementProposition name
   let moduleName := (← findModuleOf? name).getD .anonymous
   let kind := if info.isTheorem then "theorem" else "candidate"
-  let pretty := (← ppExpr proposition).pretty
-  let statementLean :=
-    if info.isTheorem then "theorem " ++ name.toString ++ " : " ++ pretty
-    else "def " ++ name.toString ++ " : Prop := " ++ pretty
   return Json.mkObj <| [
     ("name", toJson name.toString), ("kind", toJson kind),
-    ("statementLean", toJson statementLean),
     ("statementHash", toJson (toString (hash proposition))),
     ("sourceModule", toJson moduleName.toString),
     ("leanVersion", toJson Lean.versionString)] ++
@@ -108,12 +103,15 @@ meta def inductiveReport (name : Name) (info : InductiveVal) : MetaM Json := do
     ("leanVersion", toJson Lean.versionString)] ++
     (← latexFields "latex" body)
 
-/-- A dictionary entry: its LaTeX form, and the Lean definition it stands for. -/
+/-- A dictionary entry, shown as a definition: its LaTeX form, and the Lean it is defined as. -/
 meta def notationReport (name : Name) (entry : Plaer.Latex.Entry) : MetaM Json := do
   let (meaning, function, type) ← entryMeaning entry
+  -- a dictionary entry is a definition: its LaTeX form, and the Lean it is defined as
+  let signature ← try pure (some (← (signatureLatex name).run')) catch _ => pure none
   return Json.mkObj [
-    ("name", toJson name.toString), ("kind", toJson "notation"),
-    ("formLatex", toJson (← entryFormLatex entry)),
+    ("name", toJson name.toString), ("kind", toJson "definition"),
+    ("signatureLatex", toJson signature),
+    ("latex", toJson (← entryFormLatex entry)),
     ("meaningLean", toJson meaning), ("leanFunction", toJson function), ("typeLean", toJson type),
     ("source", toJson (← declarationSource name))]
 
@@ -128,11 +126,13 @@ meta def declarationReport (name : Name) : MetaM Json := do
   | .thmInfo _ => statementReport name
   | .axiomInfo info => return Json.mkObj <| [
     ("name", toJson name.toString), ("kind", toJson "axiom"),
-    ("statementLean", toJson ("axiom " ++ name.toString ++ " : " ++ (← ppExpr info.type).pretty)),
     ("leanVersion", toJson Lean.versionString)] ++
     (← latexFields "statementLatex" (statementLatex info.type))
   | .defnInfo definition =>
     if let some entry := (entries (← getEnv)).find? (·.decl == name) then return ← notationReport name entry
+    -- a helper of the reading rules works on Lean's syntax, not on mathematics: it is Lean
+    if definition.type.getUsedConstants.any fun c => c == ``Lean.Syntax || c == ``Lean.TSyntax then
+      return ← plain "other"
     if definition.type.isProp then statementReport name else definitionReport name
   | .inductInfo info => inductiveReport name info
   | _ => plain "other"

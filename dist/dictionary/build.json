@@ -1,18 +1,18 @@
 {
-  "built_at": "2026-12-08T17:33:55.360459+00:00",
+  "built_at": "2026-12-10T16:41:20.211010+00:00",
   "project": "dictionary",
   "lean_version": "4.35.0",
   "paper": "examples/Dictionary/Paper.md",
   "source": "examples/Dictionary/Statements.lean",
-  "paper_sha256": "409ca7a4af31f43c281c1028c31dd647c6ec4642376a29ef184d7b401daa3bf2",
-  "source_sha256": "6faa06611dcb9b60c8d2156c564566efb977fb45abb1c9388a9d531bc4b1277e",
-  "document_sha256": "cd7414057e937475ac9807501905c5456053fa13f6b396cd7a317a7557274e10",
-  "engine_fingerprint": "565ea91a950c2417ef0cc535013a3bf9d6ddfc941b8d495ef2ede41f1e44c139",
+  "paper_sha256": "758af9134fcfd3d942722200967b7543e198ba58aa1622d3351ce1b635e4cb98",
+  "source_sha256": "30111bea7b8c511105069d31a084a5111d9f6b8c213db489e04c1b337e90d0ab",
+  "document_sha256": "02b17759959d723279df6f619802a15a75dfea87a0a2a67d54644d9365c71790",
+  "engine_fingerprint": "a26483aaf3a3debe6e8e04f5716a34d4d208777dbe5801f09506124edac256e0",
   "latex_generated_by": "Plaer/Latex and examples/Dictionary (each formula read back by Lean)",
   "state": {
     "project": "dictionary",
     "title": "The dictionary: LaTeX and the Lean it means",
-    "revision": "409ca7a4af31f43c281c1028c31dd647c6ec4642376a29ef184d7b401daa3bf2",
+    "revision": "758af9134fcfd3d942722200967b7543e198ba58aa1622d3351ce1b635e4cb98",
     "paperFile": "examples/Dictionary/Paper.md",
     "paperUrl": "sources/Paper.md",
     "sourceFile": "examples/Dictionary/Statements.lean",
@@ -38,108 +38,248 @@
       },
       {
         "kind": "markdown",
-        "text": "Every formula PLAER shows is LaTeX that Lean itself reads. This paper is the dictionary Lean reads it with. Each box below is one entry: a piece of LaTeX, and the Lean definition it stands for.\n\nA box's LaTeX is shown only after Lean has read it back, through this dictionary, and found exactly the claim the box is about. So to trust a formula in any paper, you need to trust only the entries below, and you can read each one here: its LaTeX, and the Lean it means.\n\nA few forms are built into the reading itself, rather than listed here:\n\n- $\\forall x, y \\in T,\\; P$ and $\\exists x \\in T,\\; P$: for all, and there is, $x$ and $y$ in $T$. A variable over functions or propositions is written $f : T$ instead.\n- $\\mathbb{N}$, $\\mathbb{Z}$, $\\mathbb{R}$ and $\\mathbf{Prop}$; $(\\alpha, \\beta) \\to \\gamma$, a function of two inputs.\n- $f(a, b)$, a function applied; $\\operatorname{triangle}$, a name of more than one letter; numerals; brackets.\n- $(p : \\mathbb{Z})$: $p$ as an element of $\\mathbb{Z}$.\n- $\\sum_{i=0}^{n} f$ and $\\prod_{i=0}^{n} f$, over $i = 0, \\ldots, n$.",
+        "text": "**This paper defines every shortcut PLAER uses to write Lean as LaTeX, in a form that is easy to inspect.** Every rule PLAER follows when it shows Lean as mathematics is defined here, as Lean, and nowhere else. To trust a formula in any PLAER paper, read this paper: the formula means exactly what these rules say.\n\nPLAER uses the rules in both directions. It writes a box's claim as LaTeX, then Lean reads that LaTeX back with these same rules, and the box shows the LaTeX only if Lean gets back exactly the claim, confirmed by Lean's kernel.\n\nThere are two kinds of rule:\n\n- **Reading rules** say how Lean reads the parts every formula is made of: types, names, numbers, brackets, functions applied to arguments, quantifiers and sums. Each is a Lean `syntax` declaration, the LaTeX, with a `macro_rules` that says which Lean it means.\n- **Definitions** give each symbol, such as $\\land$, $\\mathbin{\\dot{-}}$ or $\\binom{n}{k}$, its meaning. Each is one line,\n\n  `latex_notation monus (a b : ℕ) := a - b as:65 a:65 \" \\\\mathbin{\\\\dot{-}} \" b:66`\n\n  which defines `monus a b` to be the Lean `a - b`, and lets Lean read the LaTeX `a \\mathbin{\\dot{-}} b` as it. The numbers say how tightly the symbol binds, so that brackets go where they are needed: `as:65` for the whole form, and `a:65`, `b:66` for its two sides.",
         "line": 12
       },
       {
         "kind": "markdown",
-        "text": "## Logic",
-        "line": 26
+        "text": "## Reading rules\n\nThe number types are written as usual.",
+        "line": 27
       },
       {
         "kind": "lean",
-        "text": "/-- If p, then q -/\nlatex_notation Dictionary.implies (p q : Prop) := p → q as:25 p:26 \" \\\\implies \" q:26\n\n/-- p exactly when q -/\nlatex_notation Dictionary.iff (p q : Prop) := p ↔ q as:25 p:26 \" \\\\iff \" q:26\n\n/-- p or q -/\nlatex_notation Dictionary.or (p q : Prop) := p ∨ q as:30 p:31 \" \\\\lor \" q:30\n\n/-- p and q -/\nlatex_notation Dictionary.and (p q : Prop) := p ∧ q as:35 p:36 \" \\\\land \" q:35\n\n/-- Not p -/\nlatex_notation Dictionary.not (p : Prop) := ¬p as:40 \"\\\\neg \" p:40",
-        "line": 29,
+        "text": "/-- ℕ, ℤ and ℝ, and the type of propositions -/\nsyntax \"\\\\mathbb{N}\" : texTy\nsyntax \"\\\\mathbb{Z}\" : texTy\nsyntax \"\\\\mathbb{R}\" : texTy\nsyntax \"\\\\mathbf{Prop}\" : texTy\n\nmacro_rules\n  | `(⟪\\mathbb{N}⟫ₜ) => `(Nat)\n  | `(⟪\\mathbb{Z}⟫ₜ) => `(Int)\n  | `(⟪\\mathbb{R}⟫ₜ) => `(Real)\n  | `(⟪\\mathbf{Prop}⟫ₜ) => `(Prop)",
+        "line": 32,
+        "items": [
+          {
+            "type": "code",
+            "text": "/-- ℕ, ℤ and ℝ, and the type of propositions -/\nsyntax \"\\\\mathbb{N}\" : texTy\nsyntax \"\\\\mathbb{Z}\" : texTy\nsyntax \"\\\\mathbb{R}\" : texTy\nsyntax \"\\\\mathbf{Prop}\" : texTy\n\nmacro_rules\n  | `(⟪\\mathbb{N}⟫ₜ) => `(Nat)\n  | `(⟪\\mathbb{Z}⟫ₜ) => `(Int)\n  | `(⟪\\mathbb{R}⟫ₜ) => `(Real)\n  | `(⟪\\mathbf{Prop}⟫ₜ) => `(Prop)"
+          }
+        ]
+      },
+      {
+        "kind": "markdown",
+        "text": "A type the paper defines is written by its name, and a function type with its inputs together: $(\\mathbb{N}, \\mathbb{N}) \\to \\mathbb{N}$ takes two natural numbers.",
+        "line": 45
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Named types, brackets, and function types -/\nsyntax \"\\\\operatorname{\" ident \"}\" : texTy\nsyntax ident : texTy\nsyntax \"(\" texTy \")\" : texTy\nsyntax \"(\" texTy \", \" texTy,+ \")\" \" \\\\to \" texTy : texTy\nsyntax:25 texTy:26 \" \\\\to \" texTy:25 : texTy\n\nmacro_rules\n  | `(⟪\\operatorname{ $x }⟫ₜ) => `($x)\n  | `(⟪$x:ident⟫ₜ) => `($x)\n  | `(⟪( $t )⟫ₜ) => `(⟪$t⟫ₜ)\n  | `(⟪( $t, $ts,* ) \\to $out⟫ₜ) => do\n    let mut acc ← `(⟪$out⟫ₜ)\n    for s in ts.getElems.reverse do\n      acc ← `(⟪$s⟫ₜ → $acc)\n    `(⟪$t⟫ₜ → $acc)\n  | `(⟪$a \\to $b⟫ₜ) => `(⟪$a⟫ₜ → ⟪$b⟫ₜ)",
+        "line": 48,
+        "items": [
+          {
+            "type": "code",
+            "text": "/-- Named types, brackets, and function types -/\nsyntax \"\\\\operatorname{\" ident \"}\" : texTy\nsyntax ident : texTy\nsyntax \"(\" texTy \")\" : texTy\nsyntax \"(\" texTy \", \" texTy,+ \")\" \" \\\\to \" texTy : texTy\nsyntax:25 texTy:26 \" \\\\to \" texTy:25 : texTy\n\nmacro_rules\n  | `(⟪\\operatorname{ $x }⟫ₜ) => `($x)\n  | `(⟪$x:ident⟫ₜ) => `($x)\n  | `(⟪( $t )⟫ₜ) => `(⟪$t⟫ₜ)\n  | `(⟪( $t, $ts,* ) \\to $out⟫ₜ) => do\n    let mut acc ← `(⟪$out⟫ₜ)\n    for s in ts.getElems.reverse do\n      acc ← `(⟪$s⟫ₜ → $acc)\n    `(⟪$t⟫ₜ → $acc)\n  | `(⟪$a \\to $b⟫ₜ) => `(⟪$a⟫ₜ → ⟪$b⟫ₜ)"
+          }
+        ]
+      },
+      {
+        "kind": "markdown",
+        "text": "A one-letter variable is written as itself, $x$; a longer name upright, $\\operatorname{triangle}$. Numbers are written in digits. $(2 : \\mathbb{Z})$ is $2$ as an integer, for a number whose type nothing else in the formula decides, and $(p : \\mathbb{Z})$ is the natural number $p$ moved into $\\mathbb{Z}$. A function applied to arguments is written $f(a, b)$.",
+        "line": 67
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Names, numbers, brackets, types given, and functions applied -/\nsyntax:max ident : tex\nsyntax:max \"\\\\operatorname{\" ident \"}\" : tex\nsyntax:max num : tex\nsyntax:max \"(\" tex \")\" : tex\nsyntax:max \"(\" tex \" : \" texTy \")\" : tex\nsyntax:max tex:max \"(\" tex,+ \")\" : tex\n\nmacro_rules\n  | `(⟪$x:ident⟫) => `($x)\n  | `(⟪\\operatorname{ $x }⟫) => `($x)\n  | `(⟪$n:num⟫) => `($n)\n  | `(⟪( $e )⟫) => `(⟪$e⟫)\n  | `(⟪( $e : $t )⟫) => `((⟪$e⟫ : ⟪$t⟫ₜ))\n  | `(⟪$f( $args,* )⟫) => do\n    let args ← args.getElems.mapM fun a => `(⟪$a⟫)\n    `(⟪$f⟫ $args*)",
+        "line": 70,
+        "items": [
+          {
+            "type": "code",
+            "text": "/-- Names, numbers, brackets, types given, and functions applied -/\nsyntax:max ident : tex\nsyntax:max \"\\\\operatorname{\" ident \"}\" : tex\nsyntax:max num : tex\nsyntax:max \"(\" tex \")\" : tex\nsyntax:max \"(\" tex \" : \" texTy \")\" : tex\nsyntax:max tex:max \"(\" tex,+ \")\" : tex\n\nmacro_rules\n  | `(⟪$x:ident⟫) => `($x)\n  | `(⟪\\operatorname{ $x }⟫) => `($x)\n  | `(⟪$n:num⟫) => `($n)\n  | `(⟪( $e )⟫) => `(⟪$e⟫)\n  | `(⟪( $e : $t )⟫) => `((⟪$e⟫ : ⟪$t⟫ₜ))\n  | `(⟪$f( $args,* )⟫) => do\n    let args ← args.getElems.mapM fun a => `(⟪$a⟫)\n    `(⟪$f⟫ $args*)"
+          }
+        ]
+      },
+      {
+        "kind": "markdown",
+        "text": "Greek letters can be variables, and type variables.",
+        "line": 89
+      },
+      {
+        "kind": "lean",
+        "text": "/-- α, β and γ -/\nsyntax:max \"\\\\alpha\" : tex\nsyntax:max \"\\\\beta\" : tex\nsyntax:max \"\\\\gamma\" : tex\nsyntax \"\\\\alpha\" : texTy\nsyntax \"\\\\beta\" : texTy\nsyntax \"\\\\gamma\" : texTy\n\nmacro_rules\n  | `(⟪\\alpha⟫) => return Lean.mkIdent `α\n  | `(⟪\\beta⟫) => return Lean.mkIdent `β\n  | `(⟪\\gamma⟫) => return Lean.mkIdent `γ\n  | `(⟪\\alpha⟫ₜ) => return Lean.mkIdent `α\n  | `(⟪\\beta⟫ₜ) => return Lean.mkIdent `β\n  | `(⟪\\gamma⟫ₜ) => return Lean.mkIdent `γ",
+        "line": 92,
+        "items": [
+          {
+            "type": "code",
+            "text": "/-- α, β and γ -/\nsyntax:max \"\\\\alpha\" : tex\nsyntax:max \"\\\\beta\" : tex\nsyntax:max \"\\\\gamma\" : tex\nsyntax \"\\\\alpha\" : texTy\nsyntax \"\\\\beta\" : texTy\nsyntax \"\\\\gamma\" : texTy\n\nmacro_rules\n  | `(⟪\\alpha⟫) => return Lean.mkIdent `α\n  | `(⟪\\beta⟫) => return Lean.mkIdent `β\n  | `(⟪\\gamma⟫) => return Lean.mkIdent `γ\n  | `(⟪\\alpha⟫ₜ) => return Lean.mkIdent `α\n  | `(⟪\\beta⟫ₜ) => return Lean.mkIdent `β\n  | `(⟪\\gamma⟫ₜ) => return Lean.mkIdent `γ"
+          }
+        ]
+      },
+      {
+        "kind": "markdown",
+        "text": "$\\forall x, y \\in T,\\; P$ means: for all $x$ and $y$ in $T$, $P$. $\\exists x \\in T,\\; P$ means: there is an $x$ in $T$ with $P$. A variable over functions or propositions is written $f : T$ instead of $f \\in T$.",
+        "line": 109
+      },
+      {
+        "kind": "lean",
+        "text": "/-- The variables a quantifier binds -/\nsyntax ident : texName\nsyntax \"\\\\alpha\" : texName\nsyntax \"\\\\beta\" : texName\nsyntax \"\\\\gamma\" : texName\nsyntax \"\\\\operatorname{\" ident \"}\" : texName\n\ndef Dictionary.variable (b : Lean.TSyntax `texName) : Lean.MacroM Lean.Ident :=\n  match b with\n  | `(texName| $x:ident) => pure x\n  | `(texName| \\alpha) => pure (Lean.mkIdent `α)\n  | `(texName| \\beta) => pure (Lean.mkIdent `β)\n  | `(texName| \\gamma) => pure (Lean.mkIdent `γ)\n  | `(texName| \\operatorname{ $x }) => pure x\n  | _ => Lean.Macro.throwUnsupported",
+        "line": 112,
+        "items": [
+          {
+            "type": "code",
+            "text": "/-- The variables a quantifier binds -/\nsyntax ident : texName\nsyntax \"\\\\alpha\" : texName\nsyntax \"\\\\beta\" : texName\nsyntax \"\\\\gamma\" : texName\nsyntax \"\\\\operatorname{\" ident \"}\" : texName\n\ndef Dictionary.variable (b : Lean.TSyntax `texName) : Lean.MacroM Lean.Ident :=\n  match b with\n  | `(texName| $x:ident) => pure x\n  | `(texName| \\alpha) => pure (Lean.mkIdent `α)\n  | `(texName| \\beta) => pure (Lean.mkIdent `β)\n  | `(texName| \\gamma) => pure (Lean.mkIdent `γ)\n  | `(texName| \\operatorname{ $x }) => pure x\n  | _ => Lean.Macro.throwUnsupported"
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- For all, and there is -/\nsyntax:0 \"\\\\forall \" texName,+ \" \\\\in \" texTy \",\\\\; \" tex:0 : tex\nsyntax:0 \"\\\\forall \" texName,+ \" : \" texTy \",\\\\; \" tex:0 : tex\nsyntax:0 \"\\\\exists \" texName,+ \" \\\\in \" texTy \",\\\\; \" tex:0 : tex\nsyntax:0 \"\\\\exists \" texName,+ \" : \" texTy \",\\\\; \" tex:0 : tex\n\nmacro_rules\n  | `(⟪\\forall $xs,* \\in $t,\\; $p⟫) => do\n    let xs ← xs.getElems.mapM Dictionary.variable\n    `(∀ ($xs* : ⟪$t⟫ₜ), ⟪$p⟫)\n\nmacro_rules\n  | `(⟪\\forall $xs,* : $t,\\; $p⟫) => do\n    let xs ← xs.getElems.mapM Dictionary.variable\n    `(∀ ($xs* : ⟪$t⟫ₜ), ⟪$p⟫)\n\nmacro_rules\n  | `(⟪\\exists $xs,* \\in $t,\\; $p⟫) => do\n    let xs ← xs.getElems.mapM Dictionary.variable\n    let mut acc ← `(⟪$p⟫)\n    for x in xs.reverse do\n      acc ← `(∃ $x:ident : ⟪$t⟫ₜ, $acc)\n    return acc\n\nmacro_rules\n  | `(⟪\\exists $xs,* : $t,\\; $p⟫) => do\n    let xs ← xs.getElems.mapM Dictionary.variable\n    let mut acc ← `(⟪$p⟫)\n    for x in xs.reverse do\n      acc ← `(∃ $x:ident : ⟪$t⟫ₜ, $acc)\n    return acc",
+        "line": 130,
+        "items": [
+          {
+            "type": "code",
+            "text": "/-- For all, and there is -/\nsyntax:0 \"\\\\forall \" texName,+ \" \\\\in \" texTy \",\\\\; \" tex:0 : tex\nsyntax:0 \"\\\\forall \" texName,+ \" : \" texTy \",\\\\; \" tex:0 : tex\nsyntax:0 \"\\\\exists \" texName,+ \" \\\\in \" texTy \",\\\\; \" tex:0 : tex\nsyntax:0 \"\\\\exists \" texName,+ \" : \" texTy \",\\\\; \" tex:0 : tex\n\nmacro_rules\n  | `(⟪\\forall $xs,* \\in $t,\\; $p⟫) => do\n    let xs ← xs.getElems.mapM Dictionary.variable\n    `(∀ ($xs* : ⟪$t⟫ₜ), ⟪$p⟫)\n\nmacro_rules\n  | `(⟪\\forall $xs,* : $t,\\; $p⟫) => do\n    let xs ← xs.getElems.mapM Dictionary.variable\n    `(∀ ($xs* : ⟪$t⟫ₜ), ⟪$p⟫)\n\nmacro_rules\n  | `(⟪\\exists $xs,* \\in $t,\\; $p⟫) => do\n    let xs ← xs.getElems.mapM Dictionary.variable\n    let mut acc ← `(⟪$p⟫)\n    for x in xs.reverse do\n      acc ← `(∃ $x:ident : ⟪$t⟫ₜ, $acc)\n    return acc\n\nmacro_rules\n  | `(⟪\\exists $xs,* : $t,\\; $p⟫) => do\n    let xs ← xs.getElems.mapM Dictionary.variable\n    let mut acc ← `(⟪$p⟫)\n    for x in xs.reverse do\n      acc ← `(∃ $x:ident : ⟪$t⟫ₜ, $acc)\n    return acc"
+          }
+        ]
+      },
+      {
+        "kind": "markdown",
+        "text": "$\\sum_{i=0}^{n} f$ is the sum of $f$ over $i = 0, \\ldots, n$, and $\\prod_{i=0}^{n} f$ the product.",
+        "line": 163
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Sums and products over 0, …, n -/\nsyntax:67 \"\\\\sum_{\" ident \"=0}^{\" tex:0 \"} \" tex:67 : tex\nsyntax:67 \"\\\\prod_{\" ident \"=0}^{\" tex:0 \"} \" tex:67 : tex\n\nmacro_rules\n  | `(⟪\\sum_{ $i =0}^{ $n } $f⟫) => `(Finset.sum (Finset.range (⟪$n⟫ + 1)) fun $i => ⟪$f⟫)\n  | `(⟪\\prod_{ $i =0}^{ $n } $f⟫) => `(Finset.prod (Finset.range (⟪$n⟫ + 1)) fun $i => ⟪$f⟫)",
+        "line": 166,
+        "items": [
+          {
+            "type": "code",
+            "text": "/-- Sums and products over 0, …, n -/\nsyntax:67 \"\\\\sum_{\" ident \"=0}^{\" tex:0 \"} \" tex:67 : tex\nsyntax:67 \"\\\\prod_{\" ident \"=0}^{\" tex:0 \"} \" tex:67 : tex\n\nmacro_rules\n  | `(⟪\\sum_{ $i =0}^{ $n } $f⟫) => `(Finset.sum (Finset.range (⟪$n⟫ + 1)) fun $i => ⟪$f⟫)\n  | `(⟪\\prod_{ $i =0}^{ $n } $f⟫) => `(Finset.prod (Finset.range (⟪$n⟫ + 1)) fun $i => ⟪$f⟫)"
+          }
+        ]
+      },
+      {
+        "kind": "markdown",
+        "text": "## Definitions\n\n### Logic",
+        "line": 177
+      },
+      {
+        "kind": "lean",
+        "text": "/-- If p, then q -/\nlatex_notation Dictionary.implies (p q : Prop) := p → q as:25 p:26 \" \\\\implies \" q:26",
+        "line": 182,
         "items": [
           {
             "type": "declaration",
             "doc": "If p, then q",
-            "formLatex": "p \\implies q",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "p \\implies q",
             "leanFunction": "→ (implication)",
-            "line": 29,
+            "line": 182,
             "meaningLean": "p → q",
             "name": "Dictionary.implies",
+            "signatureLatex": "\\operatorname{implies} : (\\mathbf{Prop}, \\mathbf{Prop}) \\to \\mathbf{Prop}",
             "source": "/-- If p, then q -/\nlatex_notation Dictionary.implies (p q : Prop) := p → q as:25 p:26 \" \\\\implies \" q:26",
             "typeLean": "Prop → Prop → Prop",
-            "block": 1,
+            "block": 8,
             "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "If p, then q",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- p exactly when q -/\nlatex_notation Dictionary.iff (p q : Prop) := p ↔ q as:25 p:26 \" \\\\iff \" q:26",
+        "line": 187,
+        "items": [
           {
             "type": "declaration",
             "doc": "p exactly when q",
-            "formLatex": "p \\iff q",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "p \\iff q",
             "leanFunction": "Iff",
-            "line": 32,
+            "line": 187,
             "meaningLean": "p ↔ q",
             "name": "Dictionary.iff",
+            "signatureLatex": "\\operatorname{iff} : (\\mathbf{Prop}, \\mathbf{Prop}) \\to \\mathbf{Prop}",
             "source": "/-- p exactly when q -/\nlatex_notation Dictionary.iff (p q : Prop) := p ↔ q as:25 p:26 \" \\\\iff \" q:26",
             "typeLean": "Prop → Prop → Prop",
-            "block": 1,
-            "offset": 3,
+            "block": 9,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "p exactly when q",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- p or q -/\nlatex_notation Dictionary.or (p q : Prop) := p ∨ q as:30 p:31 \" \\\\lor \" q:30",
+        "line": 192,
+        "items": [
           {
             "type": "declaration",
             "doc": "p or q",
-            "formLatex": "p \\lor q",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "p \\lor q",
             "leanFunction": "Or",
-            "line": 35,
+            "line": 192,
             "meaningLean": "p ∨ q",
             "name": "Dictionary.or",
+            "signatureLatex": "\\operatorname{or} : (\\mathbf{Prop}, \\mathbf{Prop}) \\to \\mathbf{Prop}",
             "source": "/-- p or q -/\nlatex_notation Dictionary.or (p q : Prop) := p ∨ q as:30 p:31 \" \\\\lor \" q:30",
             "typeLean": "Prop → Prop → Prop",
-            "block": 1,
-            "offset": 6,
+            "block": 10,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "p or q",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- p and q -/\nlatex_notation Dictionary.and (p q : Prop) := p ∧ q as:35 p:36 \" \\\\land \" q:35",
+        "line": 197,
+        "items": [
           {
             "type": "declaration",
             "doc": "p and q",
-            "formLatex": "p \\land q",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "p \\land q",
             "leanFunction": "And",
-            "line": 38,
+            "line": 197,
             "meaningLean": "p ∧ q",
             "name": "Dictionary.and",
+            "signatureLatex": "\\operatorname{and} : (\\mathbf{Prop}, \\mathbf{Prop}) \\to \\mathbf{Prop}",
             "source": "/-- p and q -/\nlatex_notation Dictionary.and (p q : Prop) := p ∧ q as:35 p:36 \" \\\\land \" q:35",
             "typeLean": "Prop → Prop → Prop",
-            "block": 1,
-            "offset": 9,
+            "block": 11,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "p and q",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Not p -/\nlatex_notation Dictionary.not (p : Prop) := ¬p as:40 \"\\\\neg \" p:40",
+        "line": 202,
+        "items": [
           {
             "type": "declaration",
             "doc": "Not p",
-            "formLatex": "\\neg p",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "\\neg p",
             "leanFunction": "Not",
-            "line": 41,
+            "line": 202,
             "meaningLean": "¬p",
             "name": "Dictionary.not",
+            "signatureLatex": "\\operatorname{not} : \\mathbf{Prop} \\to \\mathbf{Prop}",
             "source": "/-- Not p -/\nlatex_notation Dictionary.not (p : Prop) := ¬p as:40 \"\\\\neg \" p:40",
             "typeLean": "Prop → Prop",
-            "block": 1,
-            "offset": 12,
+            "block": 12,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
@@ -150,160 +290,217 @@
       },
       {
         "kind": "markdown",
-        "text": "## Comparisons",
-        "line": 47
+        "text": "### Comparisons",
+        "line": 208
       },
       {
         "kind": "lean",
-        "text": "/-- Equal -/\nlatex_notation Dictionary.eq {α : Sort u} (a b : α) := a = b as:50 a:51 \" = \" b:51\n\n/-- Not equal -/\nlatex_notation Dictionary.ne {α : Sort u} (a b : α) := a ≠ b as:50 a:51 \" \\\\neq \" b:51\n\n/-- Less than -/\nlatex_notation Dictionary.lt {α : Type} [LT α] (a b : α) := a < b as:50 a:51 \" < \" b:51\n\n/-- At most -/\nlatex_notation Dictionary.le {α : Type} [LE α] (a b : α) := a ≤ b as:50 a:51 \" \\\\le \" b:51\n\n/-- Greater than -/\nlatex_notation Dictionary.gt {α : Type} [LT α] (a b : α) := a > b as:50 a:51 \" > \" b:51\n\n/-- At least -/\nlatex_notation Dictionary.ge {α : Type} [LE α] (a b : α) := a ≥ b as:50 a:51 \" \\\\ge \" b:51\n\n/-- a divides b -/\nlatex_notation Dictionary.dvd (a b : ℕ) := a ∣ b as:50 a:51 \" \\\\mid \" b:51\n\n/-- a and b are congruent modulo n -/\nlatex_notation Dictionary.modEq (n a b : ℤ) := Int.ModEq n a b as:50 a:51 \" \\\\equiv \" b:51 \" \\\\pmod{\" n:0 \"}\"",
-        "line": 50,
+        "text": "/-- Equal -/\nlatex_notation Dictionary.eq {α : Sort u} (a b : α) := a = b as:50 a:51 \" = \" b:51",
+        "line": 211,
         "items": [
           {
             "type": "declaration",
             "doc": "Equal",
-            "formLatex": "a = b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a = b",
             "leanFunction": "Eq",
-            "line": 50,
+            "line": 211,
             "meaningLean": "a = b",
             "name": "Dictionary.eq",
+            "signatureLatex": null,
             "source": "/-- Equal -/\nlatex_notation Dictionary.eq {α : Sort u} (a b : α) := a = b as:50 a:51 \" = \" b:51",
             "typeLean": "{α : Sort u} → α → α → Prop",
-            "block": 2,
+            "block": 13,
             "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Equal",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Not equal -/\nlatex_notation Dictionary.ne {α : Sort u} (a b : α) := a ≠ b as:50 a:51 \" \\\\neq \" b:51",
+        "line": 216,
+        "items": [
           {
             "type": "declaration",
             "doc": "Not equal",
-            "formLatex": "a \\neq b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a \\neq b",
             "leanFunction": "Ne",
-            "line": 53,
+            "line": 216,
             "meaningLean": "a ≠ b",
             "name": "Dictionary.ne",
+            "signatureLatex": null,
             "source": "/-- Not equal -/\nlatex_notation Dictionary.ne {α : Sort u} (a b : α) := a ≠ b as:50 a:51 \" \\\\neq \" b:51",
             "typeLean": "{α : Sort u} → α → α → Prop",
-            "block": 2,
-            "offset": 3,
+            "block": 14,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Not equal",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Less than -/\nlatex_notation Dictionary.lt {α : Type} [LT α] (a b : α) := a < b as:50 a:51 \" < \" b:51",
+        "line": 221,
+        "items": [
           {
             "type": "declaration",
             "doc": "Less than",
-            "formLatex": "a < b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a < b",
             "leanFunction": "LT.lt",
-            "line": 56,
+            "line": 221,
             "meaningLean": "a < b",
             "name": "Dictionary.lt",
+            "signatureLatex": null,
             "source": "/-- Less than -/\nlatex_notation Dictionary.lt {α : Type} [LT α] (a b : α) := a < b as:50 a:51 \" < \" b:51",
             "typeLean": "{α : Type} → [LT α] → α → α → Prop",
-            "block": 2,
-            "offset": 6,
+            "block": 15,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Less than",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- At most -/\nlatex_notation Dictionary.le {α : Type} [LE α] (a b : α) := a ≤ b as:50 a:51 \" \\\\le \" b:51",
+        "line": 226,
+        "items": [
           {
             "type": "declaration",
             "doc": "At most",
-            "formLatex": "a \\le b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a \\le b",
             "leanFunction": "LE.le",
-            "line": 59,
+            "line": 226,
             "meaningLean": "a ≤ b",
             "name": "Dictionary.le",
+            "signatureLatex": null,
             "source": "/-- At most -/\nlatex_notation Dictionary.le {α : Type} [LE α] (a b : α) := a ≤ b as:50 a:51 \" \\\\le \" b:51",
             "typeLean": "{α : Type} → [LE α] → α → α → Prop",
-            "block": 2,
-            "offset": 9,
+            "block": 16,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "At most",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Greater than -/\nlatex_notation Dictionary.gt {α : Type} [LT α] (a b : α) := a > b as:50 a:51 \" > \" b:51",
+        "line": 231,
+        "items": [
           {
             "type": "declaration",
             "doc": "Greater than",
-            "formLatex": "a > b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a > b",
             "leanFunction": "GT.gt",
-            "line": 62,
+            "line": 231,
             "meaningLean": "a > b",
             "name": "Dictionary.gt",
+            "signatureLatex": null,
             "source": "/-- Greater than -/\nlatex_notation Dictionary.gt {α : Type} [LT α] (a b : α) := a > b as:50 a:51 \" > \" b:51",
             "typeLean": "{α : Type} → [LT α] → α → α → Prop",
-            "block": 2,
-            "offset": 12,
+            "block": 17,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Greater than",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- At least -/\nlatex_notation Dictionary.ge {α : Type} [LE α] (a b : α) := a ≥ b as:50 a:51 \" \\\\ge \" b:51",
+        "line": 236,
+        "items": [
           {
             "type": "declaration",
             "doc": "At least",
-            "formLatex": "a \\ge b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a \\ge b",
             "leanFunction": "GE.ge",
-            "line": 65,
+            "line": 236,
             "meaningLean": "a ≥ b",
             "name": "Dictionary.ge",
+            "signatureLatex": null,
             "source": "/-- At least -/\nlatex_notation Dictionary.ge {α : Type} [LE α] (a b : α) := a ≥ b as:50 a:51 \" \\\\ge \" b:51",
             "typeLean": "{α : Type} → [LE α] → α → α → Prop",
-            "block": 2,
-            "offset": 15,
+            "block": 18,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "At least",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- a divides b -/\nlatex_notation Dictionary.dvd (a b : ℕ) := a ∣ b as:50 a:51 \" \\\\mid \" b:51",
+        "line": 241,
+        "items": [
           {
             "type": "declaration",
             "doc": "a divides b",
-            "formLatex": "a \\mid b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a \\mid b",
             "leanFunction": "Exists",
-            "line": 68,
+            "line": 241,
             "meaningLean": "a ∣ b",
             "name": "Dictionary.dvd",
+            "signatureLatex": "\\operatorname{dvd} : (\\mathbb{N}, \\mathbb{N}) \\to \\mathbf{Prop}",
             "source": "/-- a divides b -/\nlatex_notation Dictionary.dvd (a b : ℕ) := a ∣ b as:50 a:51 \" \\\\mid \" b:51",
             "typeLean": "ℕ → ℕ → Prop",
-            "block": 2,
-            "offset": 18,
+            "block": 19,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "a divides b",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- a and b are congruent modulo n -/\nlatex_notation Dictionary.modEq (n a b : ℤ) := Int.ModEq n a b as:50 a:51 \" \\\\equiv \" b:51 \" \\\\pmod{\" n:0 \"}\"",
+        "line": 246,
+        "items": [
           {
             "type": "declaration",
             "doc": "a and b are congruent modulo n",
-            "formLatex": "a \\equiv b \\pmod{n}",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a \\equiv b \\pmod{n}",
             "leanFunction": "Int.ModEq",
-            "line": 71,
+            "line": 246,
             "meaningLean": "a ≡ b [ZMOD n]",
             "name": "Dictionary.modEq",
+            "signatureLatex": "\\operatorname{modEq} : (\\mathbb{Z}, \\mathbb{Z}, \\mathbb{Z}) \\to \\mathbf{Prop}",
             "source": "/-- a and b are congruent modulo n -/\nlatex_notation Dictionary.modEq (n a b : ℤ) := Int.ModEq n a b as:50 a:51 \" \\\\equiv \" b:51 \" \\\\pmod{\" n:0 \"}\"",
             "typeLean": "ℤ → ℤ → ℤ → Prop",
-            "block": 2,
-            "offset": 21,
+            "block": 20,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
@@ -314,13 +511,13 @@
       },
       {
         "kind": "markdown",
-        "text": "## Arithmetic\n\nSubtraction and division in $\\mathbb{N}$ are not the ordinary ones: subtraction stops at $0$, and division rounds down. They have their own symbols, so they cannot be mistaken for the ordinary ones, which are entries only for types where they are ordinary.",
-        "line": 77
+        "text": "### Arithmetic\n\nSubtraction and division in $\\mathbb{N}$ are not the ordinary ones: subtraction stops at $0$, and division rounds down. They have their own symbols, so they cannot be mistaken for the ordinary ones, which are entries only for types where they are ordinary.",
+        "line": 252
       },
       {
         "kind": "lean",
-        "text": "/-- The types in which subtraction is the ordinary one -/\nclass Dictionary.OrdinarySub (α : Type) : Prop\n\ninstance : Dictionary.OrdinarySub ℤ := ⟨⟩\n\ninstance : Dictionary.OrdinarySub ℝ := ⟨⟩\n\n/-- Addition -/\nlatex_notation Dictionary.add {α : Type} [Add α] (a b : α) := a + b as:65 a:65 \" + \" b:66\n\n/-- Subtraction, in ℤ and ℝ -/\nlatex_notation Dictionary.sub {α : Type} [Sub α] [Dictionary.OrdinarySub α] (a b : α) := a - b as:65 a:65 \" - \" b:66\n\n/-- Subtraction in ℕ, which stops at 0 -/\nlatex_notation Dictionary.monus (a b : ℕ) := a - b as:65 a:65 \" \\\\mathbin{\\\\dot{-}} \" b:66\n\n/-- Multiplication -/\nlatex_notation Dictionary.mul {α : Type} [Mul α] (a b : α) := a * b as:70 a:70 \" \\\\cdot \" b:71\n\n/-- Division in ℕ, rounded down -/\nlatex_notation Dictionary.floorDiv (a b : ℕ) := a / b as:max \"\\\\left\\\\lfloor\\\\frac{\" a:0 \"}{\" b:0 \"}\\\\right\\\\rfloor\"\n\n/-- Division in ℝ -/\nlatex_notation Dictionary.div (a b : ℝ) := a / b as:max \"\\\\frac{\" a:0 \"}{\" b:0 \"}\"\n\n/-- Powers -/\nlatex_notation Dictionary.pow {α : Type} [HPow α ℕ α] (a : α) (n : ℕ) := a ^ n as:75 a:76 \"^{\" n:0 \"}\"",
-        "line": 82,
+        "text": "/-- The types in which subtraction is the ordinary one -/\nclass Dictionary.OrdinarySub (α : Type) : Prop",
+        "line": 257,
         "items": [
           {
             "type": "declaration",
@@ -328,149 +525,212 @@
             "kind": "definition",
             "latex": "\\begin{aligned}\\end{aligned}",
             "leanVersion": "4.35.0",
-            "line": 82,
+            "line": 257,
             "name": "Dictionary.OrdinarySub",
             "signatureLatex": "\\operatorname{OrdinarySub}(\\alpha) : \\mathbf{Type} \\quad \\text{for } \\alpha : \\mathbf{Type}",
             "source": "/-- The types in which subtraction is the ordinary one -/\nclass Dictionary.OrdinarySub (α : Type) : Prop",
-            "block": 3,
+            "block": 21,
             "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "The types in which subtraction is the ordinary one",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "instance : Dictionary.OrdinarySub ℤ := ⟨⟩\n\ninstance : Dictionary.OrdinarySub ℝ := ⟨⟩",
+        "line": 262,
+        "items": [
           {
             "type": "code",
             "text": "instance : Dictionary.OrdinarySub ℤ := ⟨⟩\n\ninstance : Dictionary.OrdinarySub ℝ := ⟨⟩"
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Addition -/\nlatex_notation Dictionary.add {α : Type} [Add α] (a b : α) := a + b as:65 a:65 \" + \" b:66",
+        "line": 268,
+        "items": [
           {
             "type": "declaration",
             "doc": "Addition",
-            "formLatex": "a + b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a + b",
             "leanFunction": "Add.add",
-            "line": 89,
+            "line": 268,
             "meaningLean": "a + b",
             "name": "Dictionary.add",
+            "signatureLatex": null,
             "source": "/-- Addition -/\nlatex_notation Dictionary.add {α : Type} [Add α] (a b : α) := a + b as:65 a:65 \" + \" b:66",
             "typeLean": "{α : Type} → [Add α] → α → α → α",
-            "block": 3,
-            "offset": 7,
+            "block": 23,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Addition",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Subtraction, in ℤ and ℝ -/\nlatex_notation Dictionary.sub {α : Type} [Sub α] [Dictionary.OrdinarySub α] (a b : α) := a - b as:65 a:65 \" - \" b:66",
+        "line": 273,
+        "items": [
           {
             "type": "declaration",
             "doc": "Subtraction, in ℤ and ℝ",
-            "formLatex": "a - b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a - b",
             "leanFunction": "Sub.sub",
-            "line": 92,
+            "line": 273,
             "meaningLean": "a - b",
             "name": "Dictionary.sub",
+            "signatureLatex": null,
             "source": "/-- Subtraction, in ℤ and ℝ -/\nlatex_notation Dictionary.sub {α : Type} [Sub α] [Dictionary.OrdinarySub α] (a b : α) := a - b as:65 a:65 \" - \" b:66",
             "typeLean": "{α : Type} → [Sub α] → [Dictionary.OrdinarySub α] → α → α → α",
-            "block": 3,
-            "offset": 10,
+            "block": 24,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Subtraction, in ℤ and ℝ",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Subtraction in ℕ, which stops at 0 -/\nlatex_notation Dictionary.monus (a b : ℕ) := a - b as:65 a:65 \" \\\\mathbin{\\\\dot{-}} \" b:66",
+        "line": 278,
+        "items": [
           {
             "type": "declaration",
             "doc": "Subtraction in ℕ, which stops at 0",
-            "formLatex": "a \\mathbin{\\dot{-}} b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a \\mathbin{\\dot{-}} b",
             "leanFunction": "Nat.sub",
-            "line": 95,
+            "line": 278,
             "meaningLean": "a - b",
             "name": "Dictionary.monus",
+            "signatureLatex": "\\operatorname{monus} : (\\mathbb{N}, \\mathbb{N}) \\to \\mathbb{N}",
             "source": "/-- Subtraction in ℕ, which stops at 0 -/\nlatex_notation Dictionary.monus (a b : ℕ) := a - b as:65 a:65 \" \\\\mathbin{\\\\dot{-}} \" b:66",
             "typeLean": "ℕ → ℕ → ℕ",
-            "block": 3,
-            "offset": 13,
+            "block": 25,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Subtraction in ℕ, which stops at 0",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Multiplication -/\nlatex_notation Dictionary.mul {α : Type} [Mul α] (a b : α) := a * b as:70 a:70 \" \\\\cdot \" b:71",
+        "line": 283,
+        "items": [
           {
             "type": "declaration",
             "doc": "Multiplication",
-            "formLatex": "a \\cdot b",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a \\cdot b",
             "leanFunction": "Mul.mul",
-            "line": 98,
+            "line": 283,
             "meaningLean": "a * b",
             "name": "Dictionary.mul",
+            "signatureLatex": null,
             "source": "/-- Multiplication -/\nlatex_notation Dictionary.mul {α : Type} [Mul α] (a b : α) := a * b as:70 a:70 \" \\\\cdot \" b:71",
             "typeLean": "{α : Type} → [Mul α] → α → α → α",
-            "block": 3,
-            "offset": 16,
+            "block": 26,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Multiplication",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Division in ℕ, rounded down -/\nlatex_notation Dictionary.floorDiv (a b : ℕ) := a / b as:max \"\\\\left\\\\lfloor\\\\frac{\" a:0 \"}{\" b:0 \"}\\\\right\\\\rfloor\"",
+        "line": 288,
+        "items": [
           {
             "type": "declaration",
             "doc": "Division in ℕ, rounded down",
-            "formLatex": "\\left\\lfloor\\frac{a}{b}\\right\\rfloor",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "\\left\\lfloor\\frac{a}{b}\\right\\rfloor",
             "leanFunction": "Nat.div",
-            "line": 101,
+            "line": 288,
             "meaningLean": "a / b",
             "name": "Dictionary.floorDiv",
+            "signatureLatex": "\\operatorname{floorDiv} : (\\mathbb{N}, \\mathbb{N}) \\to \\mathbb{N}",
             "source": "/-- Division in ℕ, rounded down -/\nlatex_notation Dictionary.floorDiv (a b : ℕ) := a / b as:max \"\\\\left\\\\lfloor\\\\frac{\" a:0 \"}{\" b:0 \"}\\\\right\\\\rfloor\"",
             "typeLean": "ℕ → ℕ → ℕ",
-            "block": 3,
-            "offset": 19,
+            "block": 27,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Division in ℕ, rounded down",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Division in ℝ -/\nlatex_notation Dictionary.div (a b : ℝ) := a / b as:max \"\\\\frac{\" a:0 \"}{\" b:0 \"}\"",
+        "line": 293,
+        "items": [
           {
             "type": "declaration",
             "doc": "Division in ℝ",
-            "formLatex": "\\frac{a}{b}",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "\\frac{a}{b}",
             "leanFunction": "DivInvMonoid.div'",
-            "line": 104,
+            "line": 293,
             "meaningLean": "a / b",
             "name": "Dictionary.div",
+            "signatureLatex": "\\operatorname{div} : (\\mathbb{R}, \\mathbb{R}) \\to \\mathbb{R}",
             "source": "/-- Division in ℝ -/\nlatex_notation Dictionary.div (a b : ℝ) := a / b as:max \"\\\\frac{\" a:0 \"}{\" b:0 \"}\"",
             "typeLean": "ℝ → ℝ → ℝ",
-            "block": 3,
-            "offset": 22,
+            "block": 28,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Division in ℝ",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Powers -/\nlatex_notation Dictionary.pow {α : Type} [HPow α ℕ α] (a : α) (n : ℕ) := a ^ n as:75 a:76 \"^{\" n:0 \"}\"",
+        "line": 298,
+        "items": [
           {
             "type": "declaration",
             "doc": "Powers",
-            "formLatex": "a^{n}",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "a^{n}",
             "leanFunction": "HPow.hPow",
-            "line": 107,
+            "line": 298,
             "meaningLean": "a ^ n",
             "name": "Dictionary.pow",
+            "signatureLatex": null,
             "source": "/-- Powers -/\nlatex_notation Dictionary.pow {α : Type} [HPow α ℕ α] (a : α) (n : ℕ) := a ^ n as:75 a:76 \"^{\" n:0 \"}\"",
             "typeLean": "{α : Type} → [HPow α ℕ α] → α → ℕ → α",
-            "block": 3,
-            "offset": 25,
+            "block": 29,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
@@ -481,46 +741,55 @@
       },
       {
         "kind": "markdown",
-        "text": "## Number theory",
-        "line": 113
+        "text": "### Number theory",
+        "line": 304
       },
       {
         "kind": "lean",
-        "text": "/-- p is prime -/\nlatex_notation Dictionary.prime (p : ℕ) := Nat.Prime p as:max \"\\\\operatorname{Prime}(\" p:0 \")\"\n\n/-- The number of ways to choose k things from n -/\nlatex_notation Dictionary.choose (n k : ℕ) := Nat.choose n k as:max \"\\\\binom{\" n:0 \"}{\" k:0 \"}\"",
-        "line": 116,
+        "text": "/-- p is prime -/\nlatex_notation Dictionary.prime (p : ℕ) := Nat.Prime p as:max \"\\\\operatorname{Prime}(\" p:0 \")\"",
+        "line": 307,
         "items": [
           {
             "type": "declaration",
             "doc": "p is prime",
-            "formLatex": "\\operatorname{Prime}(p)",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "\\operatorname{Prime}(p)",
             "leanFunction": "Nat.Prime",
-            "line": 116,
+            "line": 307,
             "meaningLean": "Nat.Prime p",
             "name": "Dictionary.prime",
+            "signatureLatex": "\\operatorname{prime} : \\mathbb{N} \\to \\mathbf{Prop}",
             "source": "/-- p is prime -/\nlatex_notation Dictionary.prime (p : ℕ) := Nat.Prime p as:max \"\\\\operatorname{Prime}(\" p:0 \")\"",
             "typeLean": "ℕ → Prop",
-            "block": 4,
+            "block": 30,
             "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "p is prime",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- The number of ways to choose k things from n -/\nlatex_notation Dictionary.choose (n k : ℕ) := Nat.choose n k as:max \"\\\\binom{\" n:0 \"}{\" k:0 \"}\"",
+        "line": 312,
+        "items": [
           {
             "type": "declaration",
             "doc": "The number of ways to choose k things from n",
-            "formLatex": "\\binom{n}{k}",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "\\binom{n}{k}",
             "leanFunction": "Nat.choose",
-            "line": 119,
+            "line": 312,
             "meaningLean": "n.choose k",
             "name": "Dictionary.choose",
+            "signatureLatex": "\\operatorname{choose} : (\\mathbb{N}, \\mathbb{N}) \\to \\mathbb{N}",
             "source": "/-- The number of ways to choose k things from n -/\nlatex_notation Dictionary.choose (n k : ℕ) := Nat.choose n k as:max \"\\\\binom{\" n:0 \"}{\" k:0 \"}\"",
             "typeLean": "ℕ → ℕ → ℕ",
-            "block": 4,
-            "offset": 3,
+            "block": 31,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
@@ -531,65 +800,82 @@
       },
       {
         "kind": "markdown",
-        "text": "## Real functions",
-        "line": 125
+        "text": "### Real functions",
+        "line": 318
       },
       {
         "kind": "lean",
-        "text": "/-- Sine -/\nlatex_notation Dictionary.sin (x : ℝ) := Real.sin x as:max \"\\\\sin(\" x:0 \")\"\n\n/-- Cosine -/\nlatex_notation Dictionary.cos (x : ℝ) := Real.cos x as:max \"\\\\cos(\" x:0 \")\"\n\n/-- The number π -/\nlatex_notation Dictionary.pi := Real.pi as:max \"\\\\pi\"",
-        "line": 128,
+        "text": "/-- Sine -/\nlatex_notation Dictionary.sin (x : ℝ) := Real.sin x as:max \"\\\\sin(\" x:0 \")\"",
+        "line": 321,
         "items": [
           {
             "type": "declaration",
             "doc": "Sine",
-            "formLatex": "\\sin(x)",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "\\sin(x)",
             "leanFunction": "Real.sin",
-            "line": 128,
+            "line": 321,
             "meaningLean": "Real.sin x",
             "name": "Dictionary.sin",
+            "signatureLatex": "\\operatorname{sin} : \\mathbb{R} \\to \\mathbb{R}",
             "source": "/-- Sine -/\nlatex_notation Dictionary.sin (x : ℝ) := Real.sin x as:max \"\\\\sin(\" x:0 \")\"",
             "typeLean": "ℝ → ℝ",
-            "block": 5,
+            "block": 32,
             "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Sine",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- Cosine -/\nlatex_notation Dictionary.cos (x : ℝ) := Real.cos x as:max \"\\\\cos(\" x:0 \")\"",
+        "line": 326,
+        "items": [
           {
             "type": "declaration",
             "doc": "Cosine",
-            "formLatex": "\\cos(x)",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "\\cos(x)",
             "leanFunction": "Real.cos",
-            "line": 131,
+            "line": 326,
             "meaningLean": "Real.cos x",
             "name": "Dictionary.cos",
+            "signatureLatex": "\\operatorname{cos} : \\mathbb{R} \\to \\mathbb{R}",
             "source": "/-- Cosine -/\nlatex_notation Dictionary.cos (x : ℝ) := Real.cos x as:max \"\\\\cos(\" x:0 \")\"",
             "typeLean": "ℝ → ℝ",
-            "block": 5,
-            "offset": 3,
+            "block": 33,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,
             "title": "Cosine",
             "caption": ""
-          },
+          }
+        ]
+      },
+      {
+        "kind": "lean",
+        "text": "/-- The number π -/\nlatex_notation Dictionary.pi := Real.pi as:max \"\\\\pi\"",
+        "line": 331,
+        "items": [
           {
             "type": "declaration",
             "doc": "The number π",
-            "formLatex": "\\pi",
-            "kind": "notation",
+            "kind": "definition",
+            "latex": "\\pi",
             "leanFunction": "Real.pi",
-            "line": 134,
+            "line": 331,
             "meaningLean": "Real.pi",
             "name": "Dictionary.pi",
+            "signatureLatex": "\\operatorname{pi} : \\mathbb{R}",
             "source": "/-- The number π -/\nlatex_notation Dictionary.pi := Real.pi as:max \"\\\\pi\"",
             "typeLean": "ℝ",
-            "block": 5,
-            "offset": 6,
+            "block": 34,
+            "offset": 0,
             "lines": 2,
             "proofs": [],
             "statement": false,

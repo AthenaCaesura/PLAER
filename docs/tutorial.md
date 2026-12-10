@@ -27,7 +27,7 @@ a little while; later edits are quick.
 
 The starter paper has one claim, $\forall n \in \mathbb{N},\; n + 0 = n$, in a
 **Conjecture** box. Press its play button. Lean checks the attached proof, and
-the box becomes a **Theorem**, listing the axioms the proof rests on.
+the box becomes a **Theorem**.
 
 ## 2. Add a definition
 
@@ -85,7 +85,7 @@ leaves the claim a conjecture and shows Lean's message.
 ## 5. Write the way it reads
 
 Every formula on the page is LaTeX that Lean itself reads back, through the
-[dictionary](../examples/Dictionary/Paper.md), and finds to be exactly your
+definitions in the [dictionary](../examples/Dictionary/Paper.md), and finds to be exactly your
 claim. Lean you write in this style always reads well:
 
 - Quantify every variable up front, with its type: `∀ n a : ℕ, …`.
@@ -98,7 +98,7 @@ claim. Lean you write in this style always reads well:
 
 ## 6. When a formula has no LaTeX
 
-If a claim uses something the dictionary has no entry for, its box keeps its
+If a claim uses something with no notation definition, its box keeps its
 Lean view and says what is missing, for example `No dictionary entry for
 Nat.gcd`. Add an entry: one line that pairs the LaTeX with the Lean it means.
 
@@ -111,7 +111,7 @@ The entry becomes a **Notation** box showing $\gcd(a,b)$ next to the Lean it
 means, so a reader can check it. Now a claim such as
 `∀ n : ℕ, Nat.gcd n (Doubling.double n) = n` reads
 $\forall n \in \mathbb{N},\; \gcd(n,\operatorname{double}(n)) = n$. Entries
-everyone needs belong in the shared dictionary, `examples/Dictionary/Paper.md`.
+everyone needs belong in the dictionary, `examples/Dictionary/Paper.md`.
 
 ## 7. Share it
 

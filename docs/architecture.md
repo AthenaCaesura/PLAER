@@ -80,12 +80,14 @@ LaTeX is a language Lean reads, defined in [Plaer/Latex/](../Plaer/Latex/):
 
 | File | Role |
 | --- | --- |
-| `Grammar.lean` | The built-in forms: quantifiers, names, numerals, brackets, application, types, sums. `⟪ … ⟫` reads LaTeX as a Lean term. |
-| `Dictionary.lean` | The `latex_notation` command: one dictionary entry, a reducible Lean definition and the LaTeX form that means it. |
-| `Print.lean` | Writes a declaration as LaTeX through the dictionary (not trusted), and `checkLatex`: Lean reads the LaTeX back, and it must be exactly the declaration, confirmed by the kernel. |
+| `Grammar.lean` | Room for the language, and nothing more: the syntax categories, and `⟪ … ⟫`, which reads LaTeX as a Lean term. |
+| `Dictionary.lean` | The `latex_notation` command: one notation definition, a reducible Lean definition and the LaTeX form that means it. |
+| `Print.lean` | Writes a declaration as LaTeX through the notation (not trusted), and `checkLatex`: Lean reads the LaTeX back, and it must be exactly the declaration, confirmed by the kernel. |
 
-The entries themselves are [examples/Dictionary/Paper.md](../examples/Dictionary/Paper.md),
-which papers import as `Dictionary.Statements`. Only the paper's own names are
+Every rule of the language, the reading rules (types, names, numbers, brackets,
+application, quantifiers, sums) and the definitions of the symbols, is in the
+[dictionary paper](../examples/Dictionary/Paper.md), which papers import as
+`Dictionary.Statements`. Only the paper's own names are
 written by name; anything imported needs an entry. What remains outside any
 check is that KaTeX draws the LaTeX as written, and that a reader reads each
 entry's LaTeX as its Lean definition says.

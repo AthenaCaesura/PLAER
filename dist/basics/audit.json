@@ -4,7 +4,7 @@
   "execution": "The paper's Lean compiles as one module. Each play button compiles only its attached proof file, with an appended exact-proposition audit.",
   "source": "examples/Basics/Statements.lean",
   "sourceModule": "Basics.Statements",
-  "sourceSha256": "8e5950fce3839af852584da3b4fbeca8c16e923b96332966ab06d00e79bd3f07",
+  "sourceSha256": "d1d993a501100c5a1030fc1f4a30cc424b1bc913d55e17d31fb28a318f9954ae",
   "checks": [
     {
       "file": "proofs/File.lean",
@@ -22,7 +22,7 @@
       "command": "lake env lean --json \"dist/basics/checks/Basics_euler_statement--Basics_Proofs_euler.lean\"",
       "proofSha256": "4a845a55570bfe2d5f9e9722a15ab7427b089c16d2cc533e2d808944aa44c61e",
       "statementHash": "538884409",
-      "wallMs": 852
+      "wallMs": 3113
     },
     {
       "file": "proofs/Missing.lean",
@@ -57,7 +57,7 @@
       "auditUrl": "checks/Basics_gauss_statement--Basics_Proofs_gauss_by_induction.json",
       "command": "lake env lean --json \"dist/basics/checks/Basics_gauss_statement--Basics_Proofs_gauss_by_induction.lean\"",
       "proofSha256": "96515dbe612a0109894bdec72640e0c6ad68a80ee4bf0ed529237a3c83900c47",
-      "wallMs": 852
+      "wallMs": 1555
     },
     {
       "file": "proofs/Gauss.lean",
@@ -81,7 +81,7 @@
       "auditUrl": "checks/Basics_gauss_statement--Basics_Proofs_gauss_by_steps.json",
       "command": "lake env lean --json \"dist/basics/checks/Basics_gauss_statement--Basics_Proofs_gauss_by_steps.lean\"",
       "proofSha256": "96515dbe612a0109894bdec72640e0c6ad68a80ee4bf0ed529237a3c83900c47",
-      "wallMs": 1315
+      "wallMs": 1449
     },
     {
       "file": "proofs/Primes.lean",
@@ -103,7 +103,7 @@
       "auditUrl": "checks/Basics_hundred_statement--Basics_Proofs_hundred.json",
       "command": "lake env lean --json \"dist/basics/checks/Basics_hundred_statement--Basics_Proofs_hundred.lean\"",
       "proofSha256": "3af2be9df859035b97d7eac4979b968fedba0f3bca9eb7424f350ab48ffbd738",
-      "wallMs": 1275
+      "wallMs": 1309
     },
     {
       "file": "proofs/Notation.lean",
@@ -123,7 +123,7 @@
       "auditUrl": "checks/Basics_pascal_statement--Basics_Proofs_pascal.json",
       "command": "lake env lean --json \"dist/basics/checks/Basics_pascal_statement--Basics_Proofs_pascal.lean\"",
       "proofSha256": "ea7b7e0bcc1983121cd858704015a06af628e0a6eb90fee483a3d9fc81fe338d",
-      "wallMs": 1273
+      "wallMs": 1398
     },
     {
       "file": "proofs/Notation.lean",
@@ -147,7 +147,7 @@
       "auditUrl": "checks/Basics_sin_cos_statement--Basics_Proofs_sin_cos.json",
       "command": "lake env lean --json \"dist/basics/checks/Basics_sin_cos_statement--Basics_Proofs_sin_cos.lean\"",
       "proofSha256": "ea7b7e0bcc1983121cd858704015a06af628e0a6eb90fee483a3d9fc81fe338d",
-      "wallMs": 1306
+      "wallMs": 1467
     }
   ]
 }

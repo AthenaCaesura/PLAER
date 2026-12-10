@@ -18,8 +18,7 @@
 PLAER turns Lean definitions and theorem statements into a readable document.
 Each one appears in a box, written in LaTeX: a definition, a conjecture, or a
 theorem. A claim is a conjecture until one of
-its proofs is checked, and then it is a theorem, listing the axioms of Lean's
-logic that its proof uses. Readers never have to
+its proofs is checked, and then it is a theorem. Readers never have to
 look at a proof: a box only says where its proofs live and whether Lean
 accepts them.
 
@@ -71,7 +70,7 @@ dist/fermat/index.html            the document, as one offline HTML file
 | Project | What it illustrates | Paper | Offline document |
 | --- | --- | --- | --- |
 | Basics | Every kind of box, with a short explanation of each, and every answer a play button can give. | [Basics/Paper.md](examples/Basics/Paper.md) | [dist/basics](dist/basics/index.html) |
-| Dictionary | Every piece of LaTeX PLAER uses, and the Lean definition it means. | [Dictionary/Paper.md](examples/Dictionary/Paper.md) | [dist/dictionary](dist/dictionary/index.html) |
+| Dictionary | The LaTeX PLAER uses: each piece a Lean definition. | [Dictionary/Paper.md](examples/Dictionary/Paper.md) | [dist/dictionary](dist/dictionary/index.html) |
 | Fermat | Two statements, with an intentionally wrong last-theorem attempt and a valid little-theorem proof. | [Fermat/Paper.md](examples/Fermat/Paper.md) | [dist/fermat](dist/fermat/index.html) |
 
 ## View a document
@@ -136,16 +135,14 @@ Run `python scripts/check.py` to build every example and run every test.
 ## How the LaTeX is checked
 
 Every formula PLAER shows is LaTeX that Lean itself reads. The
-[dictionary](examples/Dictionary/Paper.md) is a PLAER paper: each entry is a
-piece of LaTeX and the Lean definition it means, such as
-$a \mathbin{\dot{-}} b$ for `Nat.sub a b`. A box shows its LaTeX only after
-Lean has read it back, through the dictionary, and found exactly the
-declaration, confirmed by Lean's kernel. To trust a formula in any paper, read
-the dictionary's entries once; nothing else stands between the LaTeX and the
-Lean.
+[dictionary](examples/Dictionary/Paper.md) is a PLAER paper of Lean
+definitions: each pairs a piece of LaTeX with the Lean it means, such as
+$a \mathbin{\dot{-}} b$ for `a - b` in ℕ. A box shows its LaTeX only after Lean
+has read it back, through those definitions, and found exactly the declaration,
+confirmed by Lean's kernel.
 
-A claim that uses something the dictionary has no entry for shows its Lean
-view, and says what is missing. Papers are written in the style the dictionary
+A claim that uses something with no notation definition shows its Lean
+view, and says what is missing. Papers are written in the style the notation
 reads: every variable quantified up front with its type, and hypotheses joined
 with `∧` before one `→`.
 

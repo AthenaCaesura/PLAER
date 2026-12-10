@@ -60,7 +60,8 @@ def compile_now(server) -> None:
         except StaleSource:
             continue          # an edit landed mid-compile; compile the new paper
         except LeanRejected as rejected:
-            state, error = None, str(rejected)
+            # Boxes Lean accepted still show; the blocks with errors show as Lean.
+            state, error = rejected.state, str(rejected)
         except (RuntimeError, subprocess.TimeoutExpired) as failure:
             state, error = None, str(failure) or "Lean timed out."
         with server.state_lock:
