@@ -1,6 +1,6 @@
 """Serve one paper for reading, live proof checks, and editing in the browser.
 
-    python scripts/serve.py examples/Fermat/Paper.md
+    python plaer.py open examples/Fermat
 
 Each play button compiles its attached proof file. Edits made in the browser
 are written to the paper at once and Lean compiles them in the background; edits
@@ -15,8 +15,10 @@ import json
 import subprocess
 import sys
 import threading
+import webbrowser
 
 import paper
+import scheme
 from document import (LeanRejected, Results, StaleSource, build_state,
                       engine_fingerprint, find_proof, proof_key, warm)
 from package_document import package_document
@@ -201,6 +203,28 @@ def make_server(project: Project, port: int = 0) -> ThreadingHTTPServer:
     return server
 
 
+def serve(project: Project, port: int = 8767, browser: bool = False) -> None:
+    """Serve the paper, editable, until stopped. Exits with a reason if it cannot."""
+    try:
+        scheme.check(project)
+        print(f"Compiling {project.paper.name} with Lean…", flush=True)
+        server = make_server(project, port)
+    except LeanRejected as error:
+        sys.exit(f"Lean rejected the paper:\n\n{error}")
+    except ValueError as error:
+        sys.exit(str(error))
+    except OSError:
+        sys.exit(f"Port {port} is already in use, probably by another PLAER server. "
+                 f"Stop that one, or add --port {port + 1}.")
+    if server.lean_error:
+        print(f"Lean rejected the paper; the page shows why:\n\n{server.lean_error}", flush=True)
+    address = f"http://127.0.0.1:{port}/"
+    print(f"PLAER — {server.state['title']}: {address}", flush=True)
+    if browser:
+        webbrowser.open(address)
+    server.serve_forever()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("paper", nargs="?", help="A Paper.md or its folder (default: $PLAER_PROJECT)")
@@ -208,17 +232,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8767)
     args = parser.parse_args()
     try:
-        project = load_project(args.paper or args.project)
-        print(f"Compiling {project.paper.name} with Lean…", flush=True)
-        server = make_server(project, args.port)
-    except LeanRejected as error:
-        sys.exit(f"Lean rejected the paper:\n\n{error}")
+        chosen = load_project(args.paper or args.project)
     except ValueError as error:
         sys.exit(str(error))
-    except OSError:
-        sys.exit(f"Port {args.port} is already in use, probably by another PLAER server. "
-                 f"Stop that one, or add --port {args.port + 1}.")
-    if server.lean_error:
-        print(f"Lean rejected the paper; the page shows why:\n\n{server.lean_error}", flush=True)
-    print(f"PLAER — {server.state['title']}: http://127.0.0.1:{args.port}/", flush=True)
-    server.serve_forever()
+    serve(chosen, args.port)

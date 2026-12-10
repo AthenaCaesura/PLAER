@@ -8,6 +8,7 @@
 <p align="center">
   <a href="docs/getting-started.md">Get started</a> ·
   <a href="docs/tutorial.md">Your first paper</a> ·
+  <a href="docs/scheme.md">The PLAER scheme</a> ·
   <a href="docs/authoring.md">Write a document</a> ·
   <a href="docs/architecture.md">How it works</a> ·
   <a href="docs/development.md">Development</a>
@@ -84,8 +85,9 @@ cd PLAER
 
 Open `dist/basics/index.html` or `dist/fermat/index.html` in your browser.
 Scripts, mathematical fonts, styles, and logos are embedded; viewing a document
-requires no Lean installation. Offline pages show the result of the last build
-and cannot run fresh Lean checks.
+requires no Lean installation. These are read-only copies, and say so at the
+top: they show the result of the last build, and cannot be edited or run fresh
+Lean checks. To edit a paper, open it with `python plaer.py open` (below).
 
 ## Build, check, and edit
 
@@ -96,15 +98,23 @@ Start a new paper with one command. It creates `examples/MyTopic/` with a
 statement and its proof, registers it with Lean, and opens the editor:
 
 ```sh
-python scripts/new.py MyTopic
+python plaer.py new MyTopic
 ```
 
-To work on an existing paper:
+To work on an existing paper, open it:
 
 ```sh
-python scripts/build.py examples/Basics/Paper.md
-python scripts/serve.py examples/Basics/Paper.md
+python plaer.py open examples/Basics
 ```
+
+To make its shareable, read-only copy, `dist/basics/index.html`:
+
+```sh
+python plaer.py build examples/Basics
+```
+
+Every paper follows [the PLAER scheme](docs/scheme.md); `plaer.py` refuses one
+that does not, and says why.
 
 Open **http://127.0.0.1:8767/**. On macOS or Ubuntu, use `python3` if that is
 your Python command. With the server running:

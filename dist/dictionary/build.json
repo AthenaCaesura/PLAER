@@ -1,13 +1,13 @@
 {
-  "built_at": "2026-12-10T16:41:20.211010+00:00",
+  "built_at": "2026-12-10T18:04:41.032394+00:00",
   "project": "dictionary",
   "lean_version": "4.35.0",
   "paper": "examples/Dictionary/Paper.md",
   "source": "examples/Dictionary/Statements.lean",
   "paper_sha256": "758af9134fcfd3d942722200967b7543e198ba58aa1622d3351ce1b635e4cb98",
   "source_sha256": "30111bea7b8c511105069d31a084a5111d9f6b8c213db489e04c1b337e90d0ab",
-  "document_sha256": "02b17759959d723279df6f619802a15a75dfea87a0a2a67d54644d9365c71790",
-  "engine_fingerprint": "a26483aaf3a3debe6e8e04f5716a34d4d208777dbe5801f09506124edac256e0",
+  "document_sha256": "6e55bcb5494ab52daa1302f445476a5732c508ee4780288919983d7d79fb3a43",
+  "engine_fingerprint": "15347dd7736aff69f25a9f4bca854dc34adadf19f02e741bcd7b6d4b78988730",
   "latex_generated_by": "Plaer/Latex and examples/Dictionary (each formula read back by Lean)",
   "state": {
     "project": "dictionary",

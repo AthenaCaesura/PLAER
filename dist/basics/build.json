@@ -1,18 +1,18 @@
 {
-  "built_at": "2026-12-10T16:41:29.442232+00:00",
+  "built_at": "2026-12-10T18:04:25.448650+00:00",
   "project": "basics",
   "lean_version": "4.35.0",
   "paper": "examples/Basics/Paper.md",
   "source": "examples/Basics/Statements.lean",
-  "paper_sha256": "c6c8ea0caa40c54a1042f4deadcd010c02f93776d45be0e5b684e46a6a3d61e4",
-  "source_sha256": "d1d993a501100c5a1030fc1f4a30cc424b1bc913d55e17d31fb28a318f9954ae",
-  "document_sha256": "a09f303a1b6fc6552a90887ec777402b2aeb06dfd5332d4caf5d46134f219ced",
-  "engine_fingerprint": "a26483aaf3a3debe6e8e04f5716a34d4d208777dbe5801f09506124edac256e0",
+  "paper_sha256": "426f95599a104b4261a6bf2247ac4a09628e270194c4e1da1a8a67118d02b1e2",
+  "source_sha256": "92a2e6388bd6e34ad818f1c972e05e9226c839d34f046b0392f18c65b27cc35f",
+  "document_sha256": "8ef9229e713b95ff54e6183ef783fc1a975ddc5f1f5d1048ac267f66d249ad5d",
+  "engine_fingerprint": "15347dd7736aff69f25a9f4bca854dc34adadf19f02e741bcd7b6d4b78988730",
   "latex_generated_by": "Plaer/Latex and examples/Dictionary (each formula read back by Lean)",
   "state": {
     "project": "basics",
     "title": "Theorems, conjectures, and definitions",
-    "revision": "c6c8ea0caa40c54a1042f4deadcd010c02f93776d45be0e5b684e46a6a3d61e4",
+    "revision": "426f95599a104b4261a6bf2247ac4a09628e270194c4e1da1a8a67118d02b1e2",
     "paperFile": "examples/Basics/Paper.md",
     "paperUrl": "sources/Paper.md",
     "sourceFile": "examples/Basics/Statements.lean",
@@ -228,17 +228,14 @@
                 "command": "lake env lean --json \"dist/basics/checks/Basics_euler_statement--Basics_Proofs_euler.lean\"",
                 "proofSha256": "4a845a55570bfe2d5f9e9722a15ab7427b089c16d2cc533e2d808944aa44c61e",
                 "statementHash": "538884409",
-                "wallMs": 3113
+                "wallMs": 2412
               },
               {
                 "file": "proofs/Missing.lean",
                 "declaration": "Basics.Proofs.euler_missing",
-                "name": "Basics.euler_statement",
-                "proofDeclaration": "Basics.Proofs.euler_missing",
-                "statementHash": "538884409",
                 "result": {
                   "ok": false,
-                  "diagnostics": "Proof file not found: proofs/Missing.lean"
+                  "pending": true
                 }
               }
             ],
@@ -251,7 +248,7 @@
       },
       {
         "kind": "markdown",
-        "text": "## Theorem\n\nA `-- proof:` line attaches a proof file to a claim. When a play button checks a proof, Lean has proved the claim and the box says **Theorem**. If the check happened earlier, for example when this page was built, the box says so; press play to check it again.\n\nA proof may use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`); a check that finds any other axiom fails. A claim can have several proofs. Gauss's formula for the triangular numbers defined above has two, both from that definition:",
+        "text": "## Theorem\n\nA `-- proof:` line attaches a proof file to a claim. When a play button checks a proof, Lean has proved the claim and the box says **Theorem**. A proof checked in another run, for example when this page was built, says **Proved in another run** beside its play button; press play to check it again.\n\nA proof may use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`); a check that finds any other axiom fails. A claim can have several proofs. Gauss's formula for the triangular numbers defined above has two, both from that definition:",
         "line": 76
       },
       {
@@ -276,50 +273,18 @@
               {
                 "file": "proofs/Gauss.lean",
                 "declaration": "Basics.Proofs.gauss_by_induction",
-                "leanVersion": "4.35.0",
-                "name": "Basics.gauss_statement",
-                "proofDeclaration": "Basics.Proofs.gauss_by_induction",
                 "result": {
-                  "axioms": [
-                    "propext",
-                    "Classical.choice",
-                    "Quot.sound"
-                  ],
-                  "diagnostics": "Lean's kernel accepted the displayed proposition; axiom dependencies audited.",
-                  "ok": true
-                },
-                "statementHash": "985449252",
-                "proofFile": "examples/Basics/proofs/Gauss.lean",
-                "proofUrl": "sources/proofs/Gauss.lean",
-                "checkerUrl": "checks/Basics_gauss_statement--Basics_Proofs_gauss_by_induction.lean",
-                "auditUrl": "checks/Basics_gauss_statement--Basics_Proofs_gauss_by_induction.json",
-                "command": "lake env lean --json \"dist/basics/checks/Basics_gauss_statement--Basics_Proofs_gauss_by_induction.lean\"",
-                "proofSha256": "96515dbe612a0109894bdec72640e0c6ad68a80ee4bf0ed529237a3c83900c47",
-                "wallMs": 1555
+                  "ok": false,
+                  "pending": true
+                }
               },
               {
                 "file": "proofs/Gauss.lean",
                 "declaration": "Basics.Proofs.gauss_by_steps",
-                "leanVersion": "4.35.0",
-                "name": "Basics.gauss_statement",
-                "proofDeclaration": "Basics.Proofs.gauss_by_steps",
                 "result": {
-                  "axioms": [
-                    "propext",
-                    "Classical.choice",
-                    "Quot.sound"
-                  ],
-                  "diagnostics": "Lean's kernel accepted the displayed proposition; axiom dependencies audited.",
-                  "ok": true
-                },
-                "statementHash": "985449252",
-                "proofFile": "examples/Basics/proofs/Gauss.lean",
-                "proofUrl": "sources/proofs/Gauss.lean",
-                "checkerUrl": "checks/Basics_gauss_statement--Basics_Proofs_gauss_by_steps.lean",
-                "auditUrl": "checks/Basics_gauss_statement--Basics_Proofs_gauss_by_steps.json",
-                "command": "lake env lean --json \"dist/basics/checks/Basics_gauss_statement--Basics_Proofs_gauss_by_steps.lean\"",
-                "proofSha256": "96515dbe612a0109894bdec72640e0c6ad68a80ee4bf0ed529237a3c83900c47",
-                "wallMs": 1449
+                  "ok": false,
+                  "pending": true
+                }
               }
             ],
             "statement": true,
@@ -356,24 +321,10 @@
               {
                 "file": "proofs/Primes.lean",
                 "declaration": "Basics.Proofs.hundred",
-                "leanVersion": "4.35.0",
-                "name": "Basics.hundred_statement",
-                "proofDeclaration": "Basics.Proofs.hundred",
                 "result": {
-                  "axioms": [
-                    "propext"
-                  ],
-                  "diagnostics": "Lean's kernel accepted the displayed proposition; axiom dependencies audited.",
-                  "ok": true
-                },
-                "statementHash": "1879992750",
-                "proofFile": "examples/Basics/proofs/Primes.lean",
-                "proofUrl": "sources/proofs/Primes.lean",
-                "checkerUrl": "checks/Basics_hundred_statement--Basics_Proofs_hundred.lean",
-                "auditUrl": "checks/Basics_hundred_statement--Basics_Proofs_hundred.json",
-                "command": "lake env lean --json \"dist/basics/checks/Basics_hundred_statement--Basics_Proofs_hundred.lean\"",
-                "proofSha256": "3af2be9df859035b97d7eac4979b968fedba0f3bca9eb7424f350ab48ffbd738",
-                "wallMs": 1309
+                  "ok": false,
+                  "pending": true
+                }
               }
             ],
             "statement": true,
@@ -441,7 +392,7 @@
                 "auditUrl": "checks/Basics_pascal_statement--Basics_Proofs_pascal.json",
                 "command": "lake env lean --json \"dist/basics/checks/Basics_pascal_statement--Basics_Proofs_pascal.lean\"",
                 "proofSha256": "ea7b7e0bcc1983121cd858704015a06af628e0a6eb90fee483a3d9fc81fe338d",
-                "wallMs": 1398
+                "wallMs": 1466
               }
             ],
             "statement": true,
@@ -466,26 +417,10 @@
               {
                 "file": "proofs/Notation.lean",
                 "declaration": "Basics.Proofs.sin_cos",
-                "leanVersion": "4.35.0",
-                "name": "Basics.sin_cos_statement",
-                "proofDeclaration": "Basics.Proofs.sin_cos",
                 "result": {
-                  "axioms": [
-                    "propext",
-                    "Classical.choice",
-                    "Quot.sound"
-                  ],
-                  "diagnostics": "Lean's kernel accepted the displayed proposition; axiom dependencies audited.",
-                  "ok": true
-                },
-                "statementHash": "1396079601",
-                "proofFile": "examples/Basics/proofs/Notation.lean",
-                "proofUrl": "sources/proofs/Notation.lean",
-                "checkerUrl": "checks/Basics_sin_cos_statement--Basics_Proofs_sin_cos.lean",
-                "auditUrl": "checks/Basics_sin_cos_statement--Basics_Proofs_sin_cos.json",
-                "command": "lake env lean --json \"dist/basics/checks/Basics_sin_cos_statement--Basics_Proofs_sin_cos.lean\"",
-                "proofSha256": "ea7b7e0bcc1983121cd858704015a06af628e0a6eb90fee483a3d9fc81fe338d",
-                "wallMs": 1467
+                  "ok": false,
+                  "pending": true
+                }
               }
             ],
             "statement": true,

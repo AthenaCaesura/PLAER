@@ -1,7 +1,7 @@
 """Start a new paper, then open it in the browser.
 
-    python scripts/new.py MyTopic
-    python scripts/new.py MyTopic --title "Facts about primes" --no-serve
+    python plaer.py new MyTopic
+    python plaer.py new MyTopic --title "Facts about primes" --no-open
 
 This creates examples/MyTopic/ with a Paper.md holding one statement, a proof
 file for it, and the generated Statements.lean. It also registers the folder in
@@ -99,7 +99,7 @@ def main() -> None:
         sys.exit(str(error))
     print(f"Created {created.relative_to(ROOT)}", flush=True)
     if args.no_serve:
-        print(f"Open it with: python scripts/serve.py {created.relative_to(ROOT).as_posix()}")
+        print(f"Open it with: python plaer.py open {created.parent.relative_to(ROOT).as_posix()}")
         return
     serve = ROOT / "scripts" / "serve.py"
     os.execv(sys.executable, [sys.executable, str(serve), str(created), "--port", str(args.port)])

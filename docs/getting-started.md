@@ -30,16 +30,16 @@ library. Node.js 22 is needed for one test, not for building or serving.
 ```sh
 git clone https://github.com/AthenaCaesura/PLAER.git
 cd PLAER
-python3 scripts/build.py examples/Basics/Paper.md
-python3 scripts/serve.py examples/Basics/Paper.md
+python3 plaer.py build examples/Basics
+python3 plaer.py open examples/Basics
 ```
 
 On Windows, use elan or the portable-toolchain bootstrap, and `python`:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
-python scripts/build.py examples/Basics/Paper.md
-python scripts/serve.py examples/Basics/Paper.md
+python plaer.py build examples/Basics
+python plaer.py open examples/Basics
 ```
 
 Open [http://127.0.0.1:8767/](http://127.0.0.1:8767/) and leave the terminal

@@ -9,7 +9,7 @@ Ubuntu, use `python3` if that is your Python command.
 ## 1. Create the paper
 
 ```sh
-python scripts/new.py Doubling --title "Doubling"
+python plaer.py new Doubling --title "Doubling"
 ```
 
 This creates `examples/Doubling/`:
@@ -116,7 +116,7 @@ everyone needs belong in the dictionary, `examples/Dictionary/Paper.md`.
 ## 7. Share it
 
 ```sh
-python scripts/build.py examples/Doubling/Paper.md
+python plaer.py build examples/Doubling
 ```
 
 This compiles the paper, checks every proof, and writes
@@ -126,7 +126,7 @@ can open in a browser without Lean. It shows the results of this build.
 To come back to the paper later:
 
 ```sh
-python scripts/serve.py examples/Doubling/Paper.md
+python plaer.py open examples/Doubling
 ```
 
 For everything a paper can contain, see [Writing a document](authoring.md).

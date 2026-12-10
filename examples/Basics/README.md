@@ -12,5 +12,5 @@
 From the repository root:
 
 ```sh
-python scripts/serve.py examples/Basics/Paper.md
+python plaer.py open examples/Basics
 ```

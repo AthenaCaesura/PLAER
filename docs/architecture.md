@@ -36,7 +36,7 @@ Loading Mathlib takes seconds, so PLAER never starts Lean per job. It keeps
 one [Lean REPL](https://github.com/leanprover-community/repl) per paper, with
 the imports loaded once. Editing the paper reruns only the paper's Lean, and a
 proof check costs about a second. A proof file that imports modules the paper
-does not is checked in its own Lean process instead. `scripts/build.py` also
+does not is checked in its own Lean process instead. `plaer.py build` also
 compiles `Statements.lean` to a module, so the offline checker files run on
 their own with `lake env lean`.
 
@@ -97,7 +97,7 @@ entry's LaTeX as its Lean definition says.
 the paper's blocks in order, each Lean block with its boxes. Opened as a file
 the page is read-only and shows saved checks.
 
-`scripts/serve.py` serves the same page and adds two operations:
+`plaer.py open` serves the same page and adds two operations:
 
 - `POST /api/verify` runs one attached proof.
 - `POST /api/document` applies one edit (replace, insert, move, remove a block)

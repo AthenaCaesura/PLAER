@@ -6,8 +6,8 @@ from the repository root; use `python3` if that is your Python command.
 ## Build and serve one project
 
 ```sh
-python scripts/build.py examples/Basics/Paper.md
-python scripts/serve.py examples/Basics/Paper.md
+python plaer.py build examples/Basics
+python plaer.py open examples/Basics
 ```
 
 Both take a paper or its folder, or read `PLAER_PROJECT`. `build.py`

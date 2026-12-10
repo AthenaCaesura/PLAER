@@ -100,3 +100,30 @@ assert [b.kind for b in paper.parse(template)].count("lean") == 2
 assert next(paper.PROOF_LINE.match(l) for l in template.splitlines() if l.startswith("-- proof")).groups() == ("proofs/AddZero.lean", "Primes.Proofs.add_zero")
 
 print("PASS: paper blocks, line-for-line Lean file, edits, and generated Statements.lean files")
+
+# The PLAER scheme: a paper that breaks it is refused, with every reason.
+import scheme
+from project import Project
+broken = ROOT / "build" / "scheme-test" / "Broken"
+broken.mkdir(parents=True, exist_ok=True)
+(broken / "Paper.md").write_text("""# Broken
+
+```lean
+import Mathlib.Data.Nat.Basic
+```
+
+```lean
+def double (n : ℕ) : ℕ := 2 * n
+def Broken.claim : Prop := ∀ n : ℕ, double n = n + n
+-- proof: ../elsewhere/Proof.lean Broken.Proofs.claim
+```
+""", encoding="utf-8")
+found = scheme.problems(Project(broken / "Paper.md"))
+assert any("not registered" in p for p in found), found
+assert any("import Dictionary.Statements" in p for p in found), found
+assert any("def double" in p and "Broken.double" in p for p in found), found
+assert any("proofs/ folder" in p for p in found), found
+assert not any("Broken.claim" in p for p in found), found
+for name in ["Basics", "Fermat", "Dictionary"]:
+    assert scheme.problems(Project(ROOT / "examples" / name / "Paper.md")) == [], name
+print("PASS: the PLAER scheme refuses a broken paper, with every reason, and accepts the examples")

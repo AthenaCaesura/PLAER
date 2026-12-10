@@ -148,6 +148,7 @@ article > h1 + p { max-width:640px; font-size:18px; color:#686d65; line-height:1
 .proof-result[data-state="verified"] .proof-status { color:var(--green); }
 .proof-result[data-state="rejected"] .proof-status { color:#a33f32; }
 .proof-result[data-state="checking"] .proof-status { color:#876728; }
+.proof-result[data-state="earlier"] .proof-status { color:#a87a00; }
 .proof-result[data-state="unverified"] .proof-status { color:var(--muted); }
 .proof-diagnostics { margin:11px 0 0; padding:12px; border-radius:4px; background:#f0f3eb; color:#4f5d49; font:11px/1.8 Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
 .proof-origin { margin:13px 0 0; color:var(--muted); font:10px/1.7 var(--sans); }
@@ -275,7 +276,6 @@ article > h1 + p { max-width:640px; font-size:18px; color:#686d65; line-height:1
 .notation-meaning code { font-size: 12px; }
 .box-notes { margin: 8px 0 0; font: 12px/1.5 var(--sans); color: var(--muted, #6b6b6b); }
 .box-notes p { margin: 0; }
-.box-caveat { margin: 10px 0 0; font: 12px/1.5 var(--sans); color: #8a6d3b; }
 .box-source { margin: 4px 0 0; font: 12px var(--sans); }
 .box-source a { color: var(--muted); text-underline-offset: 3px; }
 .box-source a:hover { color: var(--green); }
@@ -294,6 +294,10 @@ article > h1 + p { max-width:640px; font-size:18px; color:#686d65; line-height:1
 .lean-pending-note { margin: 4px 0 0; color: #8a7a52; font-size: 12px; font-style: italic; }
 .build-error { margin: 0 0 24px; padding: 14px 18px; border: 1px solid #e4c2bc; border-radius: 5px; background: #fbf1ef; color: #a33f32; font: 12px/1.6 Consolas, monospace; white-space: pre-wrap; }
 @media print { .cell-heading, .cell-edit, .lean-setup, .proof-where { display: none !important; } }
+
+.read-only-notice { margin: 0 auto 18px; max-width: 920px; padding: 12px 16px; border: 1px solid #e3cf8f; border-radius: 6px; background: #fbf4dc; color: #5b4a12; font: 13px/1.6 var(--sans); }
+.read-only-notice code { font-size: 12px; }
+@media print { .read-only-notice { display: none; } }
 </style>
 </head>
 <body>
@@ -594,18 +598,10 @@ if(__exports != exports)module.exports = exports;return module.exports}));
       [{key: "lean", label: "Lean", panel: leanPanel}]);
     card.append(heading("proof-heading", "", "theorem-label", item.title, toggle, sourceLink(item)));
     const eyebrow = card.querySelector(".eyebrow");
-    const caveat = node("p", "box-caveat");
-    card.append(caveat);
     function refreshKind() {
       const proved = (item.proofs || []).filter(proof => proof.result && proof.result.ok && !proof.result.pending);
-      const notes = [];
-      if (proved.length) {
-        if (!proved.some(proof => proof.checkedNow)) notes.push("Proved by an earlier check. Press play to check it again.");
-      }
       eyebrow.textContent = proved.length ? "Theorem" : "Conjecture";
       card.dataset.kind = eyebrow.textContent.toLowerCase();
-      caveat.textContent = notes.join(" ");
-      caveat.hidden = !notes.length;
     }
     refreshKind();
     if (item.caption) card.append(caption(item.caption));
@@ -645,8 +641,11 @@ if(__exports != exports)module.exports = exports;return module.exports}));
     function show() {
       error.hidden = true;
       if (proof.result.pending) { result.dataset.state = "unverified"; text.textContent = "Not checked"; return; }
-      result.dataset.state = proof.result.ok ? "verified" : "rejected";
-      text.textContent = proof.result.ok ? "Proved" : "Not proved";
+      // A proof checked before this page was opened, such as when it was built: press
+      // play to check it again here.
+      const earlier = proof.result.ok && !proof.checkedNow;
+      result.dataset.state = earlier ? "earlier" : proof.result.ok ? "verified" : "rejected";
+      text.textContent = earlier ? "Proved in another run" : proof.result.ok ? "Proved" : "Not proved";
     }
     show();
     async function check() {
@@ -942,12 +941,26 @@ if(__exports != exports)module.exports = exports;return module.exports}));
 
   document.querySelector(".print-button").addEventListener("click", () => window.print());
   draw();
+  // A copy of the page with no PLAER server behind it, opened as a file or from a
+  // static host, is read-only. It says so, and how to open the paper to edit it,
+  // so it is never mistaken for the paper itself.
+  function readOnlyNotice() {
+    const notice = node("div", "read-only-notice");
+    notice.append(node("strong", "", "Read-only copy. "),
+      "Boxes cannot be edited and proofs show the results of the last build. To edit this paper and check its proofs, run ",
+      node("code", "", "python scripts/serve.py " + state.paperFile),
+      " and open the address it prints.");
+    root.before(notice);
+  }
   if (/^https?:$/.test(location.protocol)) {
     api("/api/document").then(current => { state = current; live = true; draw(); watch(); }, problem => {
-      // A static host has no API and stays read-only. The PLAER server answers
-      // with a reason, for example that Lean rejects the paper as it is on disk.
+      // The PLAER server answers with a reason, for example that Lean rejects the
+      // paper as it is on disk. A static host has no API at all.
       if (problem.fromServer) root.prepend(node("pre", "build-error", problem.message));
+      else readOnlyNotice();
     });
+  } else {
+    readOnlyNotice();
   }
 })();
 </script>

@@ -53,22 +53,29 @@ try:
     # A Lean box saves at once, before Lean has compiled it, and shows as pending.
     started = time.perf_counter()
     status, pending = call("/api/document", {"revision": added["revision"], "op": "insert", "index": len(added["blocks"]),
-                                             "kind": "lean", "text": "def Server.fresh (n : ℕ) : ℕ := n"})
+                                             "kind": "lean", "text": f"def {project.folder.name}.fresh (n : ℕ) : ℕ := n"})
     assert status == 200 and time.perf_counter() - started < 3, (status, time.perf_counter() - started)
     assert pending["compiling"] and pending["blocks"][-1].get("pending"), pending["blocks"][-1]
-    assert "def Server.fresh" in project.paper.read_text(encoding="utf-8")
+    assert f"def {project.folder.name}.fresh" in project.paper.read_text(encoding="utf-8")
     compiled = wait_for_compile()
     assert compiled["revision"] == pending["revision"] and not compiled["blocks"][-1].get("pending")
-    assert any(i.get("name") == "Server.fresh" for i in compiled["blocks"][-1]["items"]), compiled["blocks"][-1]
+    assert any(i.get("name") == f"{project.folder.name}.fresh" for i in compiled["blocks"][-1]["items"]), compiled["blocks"][-1]
 
     # Lean that does not compile is saved too; the page then shows Lean's error, with the paper's line.
     status, broken = call("/api/document", {"revision": compiled["revision"], "op": "replace", "index": len(compiled["blocks"]) - 1,
-                                            "text": "def Broken.statement : Prop := ∀ n : ℕ, n +"})
+                                            "text": f"def {project.folder.name}.broken_statement : Prop := ∀ n : ℕ, n +"})
     assert status == 200, broken
     rejected = wait_for_compile()
     assert project.paper.name + ":" in (rejected["leanError"] or ""), rejected["leanError"]
     assert call("/api/verify", {"theorem": statement["name"], "proof": 0})[0] == 422
-    status, added = call("/api/document", {"revision": rejected["revision"], "op": "remove", "index": len(rejected["blocks"]) - 1})
+    # Lean outside the paper's namespace breaks the PLAER scheme: it is saved, and the
+    # page shows why the paper is refused.
+    status, outside = call("/api/document", {"revision": rejected["revision"], "op": "replace", "index": len(rejected["blocks"]) - 1,
+                                             "text": "def Elsewhere.value : ℕ := 1"})
+    assert status == 200, outside
+    refused = wait_for_compile()
+    assert "PLAER scheme" in (refused["leanError"] or "") and "Elsewhere.value" in refused["leanError"], refused["leanError"]
+    status, added = call("/api/document", {"revision": refused["revision"], "op": "remove", "index": len(refused["blocks"]) - 1})
     assert status == 200 and wait_for_compile()["leanError"] is None
 
     # An edit against an out-of-date page is refused.

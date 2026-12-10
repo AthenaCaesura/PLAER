@@ -9,7 +9,7 @@ examples/MyTopic/
   proofs/*.lean      proofs
 ```
 
-Create one with `python scripts/new.py MyTopic`. That writes a starter paper
+Create one with `python plaer.py new MyTopic`. Every paper follows [the PLAER scheme](scheme.md). That writes a starter paper
 with one statement and its proof, registers the folder in the `Examples`
 library of `lakefile.toml`, and opens the editor. The folder name is the Lean
 module name, so it must be a capitalized Lean identifier such as `MyTopic`.
@@ -27,7 +27,7 @@ Lean has: definitions, and claims, which are conjectures until proved.
 | any `def` that is not a claim | A **Definition** box: its type, such as `triangle : ℕ → ℕ`, then its formula, with a Lean view. |
 | `structure`, `class`, `inductive` | A **Definition** box with its type, then its fields (structure, class) or constructors (inductive), each with its type. |
 | `def name : Prop := ...` (a proposition) | A **Conjecture** box, with a play button for each attached proof. |
-| the same, once a play button proves it | A **Theorem** box. It says so if the proof was checked earlier, such as when the page was built. |
+| the same, once a play button proves it | A **Theorem** box. A proof checked before the page was opened, such as when it was built, says **Proved in another run** beside its play button. |
 | anything else: imports, `instance`, notation rules, `example`, ... | One folded **Lean** line. |
 
 A `theorem` in the paper is an error, because a `theorem` carries its proof:
@@ -127,8 +127,8 @@ your explanations: PLAER does not verify claims made in Markdown.
 ## Build and inspect
 
 ```sh
-python scripts/build.py examples/MyTopic/Paper.md
-python scripts/serve.py examples/MyTopic/Paper.md
+python plaer.py build examples/MyTopic
+python plaer.py open examples/MyTopic
 ```
 
 Open **Source & proof** on a statement to inspect its source line, each proof

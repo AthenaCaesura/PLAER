@@ -13,6 +13,7 @@ import json
 import subprocess
 
 import paper
+import scheme
 from project import ROOT, Project, relative
 from toolchain import lean_environment
 from lean_repl import ImportFailed, session_for, split_imports
@@ -120,6 +121,12 @@ def declarations(project: Project, blocks: list[paper.Block], compile: bool = Tr
     if not compile:
         return (*reuse(saved, lean_blocks), False)
 
+    # A paper that breaks the PLAER scheme is refused before Lean sees it. (Edits are
+    # still saved as typed; the page shows the reason until the paper follows it.)
+    try:
+        scheme.check(project, blocks)
+    except scheme.SchemeError as error:
+        raise LeanRejected(str(error))
     expected = project.source.read_text(encoding="utf-8")
     build_engine(project)
     imports, body = split_imports(expected)

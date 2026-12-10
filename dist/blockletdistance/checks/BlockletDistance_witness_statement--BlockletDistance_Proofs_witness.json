@@ -1,0 +1,22 @@
+{
+  "leanVersion": "4.35.0",
+  "name": "BlockletDistance.witness_statement",
+  "proofDeclaration": "BlockletDistance.Proofs.witness",
+  "result": {
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "diagnostics": "Lean's kernel accepted the displayed proposition; axiom dependencies audited.",
+    "ok": true
+  },
+  "statementHash": "760387128",
+  "proofFile": "examples/BlockletDistance/proofs/Witness.lean",
+  "proofUrl": "sources/proofs/Witness.lean",
+  "checkerUrl": "checks/BlockletDistance_witness_statement--BlockletDistance_Proofs_witness.lean",
+  "auditUrl": "checks/BlockletDistance_witness_statement--BlockletDistance_Proofs_witness.json",
+  "command": "lake env lean --json \"dist/blockletdistance/checks/BlockletDistance_witness_statement--BlockletDistance_Proofs_witness.lean\"",
+  "proofSha256": "b8e96bb4c26ecbaff2e9f3112193a165d6feaab35bc41b90c3537bd149e082c2",
+  "wallMs": 20733
+}

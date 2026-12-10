@@ -10,8 +10,8 @@
 From the repository root:
 
 ```sh
-python scripts/build.py examples/Fermat/Paper.md
-python scripts/serve.py examples/Fermat/Paper.md
+python plaer.py build examples/Fermat
+python plaer.py open examples/Fermat
 ```
 
 The last-theorem attempt fails independently; it does not stop the little

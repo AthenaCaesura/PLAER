@@ -215,18 +215,10 @@
       [{key: "lean", label: "Lean", panel: leanPanel}]);
     card.append(heading("proof-heading", "", "theorem-label", item.title, toggle, sourceLink(item)));
     const eyebrow = card.querySelector(".eyebrow");
-    const caveat = node("p", "box-caveat");
-    card.append(caveat);
     function refreshKind() {
       const proved = (item.proofs || []).filter(proof => proof.result && proof.result.ok && !proof.result.pending);
-      const notes = [];
-      if (proved.length) {
-        if (!proved.some(proof => proof.checkedNow)) notes.push("Proved by an earlier check. Press play to check it again.");
-      }
       eyebrow.textContent = proved.length ? "Theorem" : "Conjecture";
       card.dataset.kind = eyebrow.textContent.toLowerCase();
-      caveat.textContent = notes.join(" ");
-      caveat.hidden = !notes.length;
     }
     refreshKind();
     if (item.caption) card.append(caption(item.caption));
@@ -266,8 +258,11 @@
     function show() {
       error.hidden = true;
       if (proof.result.pending) { result.dataset.state = "unverified"; text.textContent = "Not checked"; return; }
-      result.dataset.state = proof.result.ok ? "verified" : "rejected";
-      text.textContent = proof.result.ok ? "Proved" : "Not proved";
+      // A proof checked before this page was opened, such as when it was built: press
+      // play to check it again here.
+      const earlier = proof.result.ok && !proof.checkedNow;
+      result.dataset.state = earlier ? "earlier" : proof.result.ok ? "verified" : "rejected";
+      text.textContent = earlier ? "Proved in another run" : proof.result.ok ? "Proved" : "Not proved";
     }
     show();
     async function check() {
@@ -563,11 +558,25 @@
 
   document.querySelector(".print-button").addEventListener("click", () => window.print());
   draw();
+  // A copy of the page with no PLAER server behind it, opened as a file or from a
+  // static host, is read-only. It says so, and how to open the paper to edit it,
+  // so it is never mistaken for the paper itself.
+  function readOnlyNotice() {
+    const notice = node("div", "read-only-notice");
+    notice.append(node("strong", "", "Read-only copy. "),
+      "Boxes cannot be edited and proofs show the results of the last build. To edit this paper and check its proofs, run ",
+      node("code", "", "python scripts/serve.py " + state.paperFile),
+      " and open the address it prints.");
+    root.before(notice);
+  }
   if (/^https?:$/.test(location.protocol)) {
     api("/api/document").then(current => { state = current; live = true; draw(); watch(); }, problem => {
-      // A static host has no API and stays read-only. The PLAER server answers
-      // with a reason, for example that Lean rejects the paper as it is on disk.
+      // The PLAER server answers with a reason, for example that Lean rejects the
+      // paper as it is on disk. A static host has no API at all.
       if (problem.fromServer) root.prepend(node("pre", "build-error", problem.message));
+      else readOnlyNotice();
     });
+  } else {
+    readOnlyNotice();
   }
 })();

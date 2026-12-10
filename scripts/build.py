@@ -1,6 +1,6 @@
-"""Build a paper into a readable document, and check every attached proof.
+"""Build a paper's read-only copy, and check every attached proof.
 
-    python scripts/build.py examples/Fermat/Paper.md
+    python plaer.py build examples/Fermat
 """
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import argparse
 import subprocess
 import sys
 
+import scheme
 from document import LeanRejected, build_state, build_statements
 from package_document import package_document
 from project import ROOT, load_project
@@ -36,6 +37,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         project = load_project(args.paper or args.project)
+        scheme.check(project)
         prepare_dependencies(project)
         print(f"Compile {project.paper.relative_to(ROOT)} with Lean", flush=True)
         state = build_state(project, run_proofs=True, log=lambda line: print(line, flush=True))
@@ -46,7 +48,10 @@ def main() -> None:
         sys.exit(str(error))
     except subprocess.CalledProcessError as error:
         sys.exit(error.returncode)
-    print("Open", package_document(project, state), flush=True)
+    page = package_document(project, state)
+    # The built page is a read-only copy. The paper itself, editable, is served.
+    print(f"Read-only copy: {page}", flush=True)
+    print(f"To edit the paper and check its proofs: python plaer.py open {project.folder.relative_to(ROOT)}", flush=True)
 
 
 if __name__ == "__main__":
