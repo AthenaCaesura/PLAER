@@ -88,6 +88,46 @@
     for (const code of target.querySelectorAll("code.language-lean")) highlightLean(code, code.textContent);
   }
 
+  // ── HTML cells ────────────────────────────────────────────────────────────
+  // A prose cell is HTML; Markdown and $…$ mathematics work in it too. HTML that
+  // only shows things renders in the page. A cell with a script, a style sheet or
+  // an event handler runs in a sandboxed frame of its own: it can do anything
+  // inside that frame, and nothing to the page or to other cells.
+  const ACTIVE_HTML = /<\s*(script|style|link|iframe|object|embed|form)\b|\son[a-z]+\s*=|javascript:/i;
+
+  function pageStyles() {
+    return [...document.querySelectorAll("style")].map(style => style.textContent).join("\n");
+  }
+
+  function renderProse(source, target) {
+    const html = marked.parse(source);
+    if (!ACTIVE_HTML.test(source)) {
+      target.innerHTML = html;
+      for (const anchor of target.querySelectorAll("a")) anchor.rel = "noopener noreferrer";
+      for (const code of target.querySelectorAll("code.language-lean")) highlightLean(code, code.textContent);
+      return;
+    }
+    const id = "cell-frame-" + nextId++;
+    const frame = node("iframe", "cell-frame");
+    frame.dataset.frame = id;
+    frame.title = "Interactive cell";
+    frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+    // The frame reports its height, so it sits in the page like any other cell.
+    frame.srcdoc = "<!doctype html><html><head><meta charset=\"utf-8\"><base target=\"_blank\">" +
+      "<style>" + pageStyles() + "\nhtml, body { margin: 0; padding: 0; background: transparent !important; min-height: 0; }</style></head>" +
+      "<body><div class=\"cell-output prose\">" + html + "</div><script>" +
+      "new ResizeObserver(() => parent.postMessage({plaerFrame: " + JSON.stringify(id) + ", " +
+      "height: document.documentElement.scrollHeight}, \"*\")).observe(document.body);<\/script></body></html>";
+    target.append(frame);
+  }
+
+  window.addEventListener("message", event => {
+    const data = event.data;
+    if (!data || typeof data.plaerFrame !== "string") return;
+    const frame = document.querySelector(`iframe[data-frame="${data.plaerFrame}"]`);
+    if (frame && event.source === frame.contentWindow) frame.style.height = Math.ceil(data.height) + "px";
+  });
+
   // Highlight known tokens using text nodes, preserving the exact Lean source.
   function highlightLean(target, text) {
     const pattern = /(--.*$)|(\b(?:def|abbrev|theorem|lemma|example|structure|class|inductive|instance|axiom|where|fun|let|in|by|import|open|namespace|end|variable)\b)|(\b\d+\b)/gm;
@@ -308,7 +348,7 @@
 
   function blockContent(block, index) {
     const output = node("div", block.kind === "markdown" ? "cell-output prose" : "lean-block");
-    if (block.kind === "markdown") { renderMarkdown(block.text, output); return output; }
+    if (block.kind === "markdown") { renderProse(block.text, output); return output; }
     if (block.pending) {
       output.classList.add("lean-pending");
       output.append(node("p", "lean-pending-note", state.leanError ? "Lean rejected this block. Its error is at the top of the page."
@@ -437,8 +477,8 @@
     area.rows = Math.max(5, block.text.split("\n").length + 1);
     area.placeholder = block.kind === "lean"
       ? "Write Lean declarations. Attach proofs with: -- proof: proofs/File.lean Namespace.name"
-      : "Write Markdown; use $…$ for mathematics…";
-    area.setAttribute("aria-label", block.kind === "lean" ? "Lean source" : "Markdown source");
+      : "Write HTML or Markdown; use $…$ for mathematics. A <script> or <style> runs in this cell's own sandboxed frame.";
+    area.setAttribute("aria-label", block.kind === "lean" ? "Lean source" : "HTML source");
     const problem = node("pre", "proof-error edit-error");
     problem.hidden = true;
     const actions = node("div", "cell-edit-actions");
@@ -474,7 +514,7 @@
 
   function controls(block, index) {
     const header = node("div", "cell-heading");
-    header.append(node("span", "cell-kind", block.kind === "lean" ? "Lean" : "Markdown"));
+    header.append(node("span", "cell-kind", block.kind === "lean" ? "Lean" : "HTML"));
     const buttons = node("div", "cell-controls");
     buttons.append(action(block.kind === "lean" ? "Edit Lean" : "Edit", async () => { await finish(); editing = index; draft = null; draw(); }));
     for (const [label, offset] of [["↑", -1], ["↓", 1]]) {
@@ -498,12 +538,12 @@
   }
 
   // Between every two cells, as in a notebook: add any kind of cell right there.
-  const ADDERS = [["Markdown", "markdown"], ["Definition", "definition"], ["Conjecture", "conjecture"], ["Lean", "lean"]];
+  const ADDERS = [["HTML", "markdown"], ["Definition", "definition"], ["Conjecture", "conjecture"], ["Lean", "lean"]];
   function adder(at) {
     const bar = node("div", "cell-adder");
     for (const [label, template] of ADDERS) {
       bar.append(action("+ " + label, async () => { await finish(); draft = {...TEMPLATES[template], at}; editing = "new"; draw(); },
-        `Add a ${label} cell here`));
+        `Add ${label === "HTML" ? "an" : "a"} ${label} cell here`));
     }
     return bar;
   }
@@ -565,7 +605,7 @@
     const notice = node("div", "read-only-notice");
     notice.append(node("strong", "", "Read-only copy. "),
       "Boxes cannot be edited and proofs show the results of the last build. To edit this paper and check its proofs, run ",
-      node("code", "", "python scripts/serve.py " + state.paperFile),
+      node("code", "", "python plaer.py open " + state.paperFile.replace(/\/Paper\.md$/, "")),
       " and open the address it prints.");
     root.before(notice);
   }

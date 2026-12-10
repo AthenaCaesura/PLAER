@@ -23,9 +23,10 @@ never the `dist/` copy.
 1. **A paper is a folder** `examples/<Name>/`, where `<Name>` is capitalized,
    such as `Primes`. It is the paper's Lean module name.
 2. **It is registered with Lean** in `lakefile.toml`. `plaer.py new` does this.
-3. **It holds `Paper.md`**, the one file you write: Markdown, with Lean in
-   ` ```lean ` blocks. `Statements.lean` is generated from it, line for line;
-   never edit it.
+3. **It holds `Paper.md`**, the one file you write: HTML cells, where Markdown
+   and `$math$` also work, and Lean cells, ` ```lean ` blocks. An HTML cell
+   with a script or a style runs in its own sandboxed frame. `Statements.lean`
+   is generated from it, line for line; never edit it.
 4. **The first Lean block holds the imports**, and nothing else comes before
    them.
 5. **It imports `Dictionary.Statements`**, the

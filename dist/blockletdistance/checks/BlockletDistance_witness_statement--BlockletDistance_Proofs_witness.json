@@ -18,5 +18,5 @@
   "auditUrl": "checks/BlockletDistance_witness_statement--BlockletDistance_Proofs_witness.json",
   "command": "lake env lean --json \"dist/blockletdistance/checks/BlockletDistance_witness_statement--BlockletDistance_Proofs_witness.lean\"",
   "proofSha256": "b8e96bb4c26ecbaff2e9f3112193a165d6feaab35bc41b90c3537bd149e082c2",
-  "wallMs": 20733
+  "wallMs": 13136
 }

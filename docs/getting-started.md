@@ -54,9 +54,9 @@ check with its play button.
 
 ## Edit the document
 
-With the server running, each box has **Edit**, **↑**, **↓**, and **Remove**,
-and the bottom of the page has **+ Definition**, **+ Conjecture**, and
-**+ Markdown**. Every change is written to the project's `Paper.md`, and the
+With the server running, each cell has **Edit Lean** (or **Edit**, for HTML),
+**↑**, **↓**, and **Remove**, and between cells are **+ HTML**,
+**+ Definition**, **+ Conjecture**, and **+ Lean**. Every change is written to the project's `Paper.md`, and the
 offline HTML is regenerated.
 
 - Markdown saves at once.

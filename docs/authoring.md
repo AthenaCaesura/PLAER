@@ -16,8 +16,13 @@ module name, so it must be a capitalized Lean identifier such as `MyTopic`.
 
 ## The paper
 
-`Paper.md` is ordinary Markdown. The first `# heading` is the document title.
-Write `$...$` and `$$...$$` for mathematics in your notes.
+`Paper.md` is HTML cells and Lean cells. The first `# heading` is the document
+title. An HTML cell can be any HTML: tables, figures, SVG, styles, even scripts.
+Markdown works in it too, and `$...$` and `$$...$$` for mathematics. A cell that
+has a `<script>`, a `<style>` or an event handler such as `onclick` runs in a
+sandboxed frame of its own: it can do anything inside that frame, such as an
+interactive figure, but cannot touch the rest of the page. `<!-- cell -->`
+separates two HTML cells.
 
 A fenced block that says exactly ` ```lean ` is Lean. The boxes are the things
 Lean has: definitions, and claims, which are conjectures until proved.

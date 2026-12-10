@@ -1,12 +1,12 @@
 {
-  "built_at": "2026-12-10T18:04:59.688962+00:00",
+  "built_at": "2026-12-10T18:41:37.467461+00:00",
   "project": "fermat",
   "lean_version": "4.35.0",
   "paper": "examples/Fermat/Paper.md",
   "source": "examples/Fermat/Statements.lean",
   "paper_sha256": "e181ed7b2d7ab2eadd77a9ad9517fef82c275675695d7da13a9a0c81c6ab6410",
   "source_sha256": "334dfb7b3afe2558c13ca4961ea283f145fbdca5662b50f59760b6c07b394e53",
-  "document_sha256": "1950e26f6e201ef7f9e833cdceab289e1c194c18aac8e2b29b7e140c5da335ea",
+  "document_sha256": "180f38b8333b5bf7458af0fb67eebbd2ba52845e66e267d8d68cb33a2e24ee98",
   "engine_fingerprint": "15347dd7736aff69f25a9f4bca854dc34adadf19f02e741bcd7b6d4b78988730",
   "latex_generated_by": "Plaer/Latex and examples/Dictionary (each formula read back by Lean)",
   "state": {
@@ -58,10 +58,20 @@
               {
                 "file": "proofs/Last.lean",
                 "declaration": "Fermat.Proofs.last",
+                "name": "Fermat.last_statement",
+                "proofDeclaration": "Fermat.Proofs.last",
                 "result": {
                   "ok": false,
-                  "pending": true
-                }
+                  "diagnostics": "Application type mismatch: The argument\n  hn\nhas type\n  n > 2\nbut is expected to have type\n  a ^ n + b ^ n < c ^ n\nin the application\n  Nat.ne_of_lt hn"
+                },
+                "proofFile": "examples/Fermat/proofs/Last.lean",
+                "proofUrl": "sources/proofs/Last.lean",
+                "checkerUrl": "checks/Fermat_last_statement--Fermat_Proofs_last.lean",
+                "auditUrl": "checks/Fermat_last_statement--Fermat_Proofs_last.json",
+                "command": "lake env lean --json \"dist/fermat/checks/Fermat_last_statement--Fermat_Proofs_last.lean\"",
+                "proofSha256": "905057e9ed6075ef53a061dfffd1b77ed6dd2f1ad1ee1230dfba564a39c5ab93",
+                "statementHash": "2894794718",
+                "wallMs": 15291
               }
             ],
             "statement": true,
@@ -98,10 +108,26 @@
               {
                 "file": "proofs/Little.lean",
                 "declaration": "Fermat.Proofs.little",
+                "leanVersion": "4.35.0",
+                "name": "Fermat.little_statement",
+                "proofDeclaration": "Fermat.Proofs.little",
                 "result": {
-                  "ok": false,
-                  "pending": true
-                }
+                  "axioms": [
+                    "propext",
+                    "Classical.choice",
+                    "Quot.sound"
+                  ],
+                  "diagnostics": "Lean's kernel accepted the displayed proposition; axiom dependencies audited.",
+                  "ok": true
+                },
+                "statementHash": "737928072",
+                "proofFile": "examples/Fermat/proofs/Little.lean",
+                "proofUrl": "sources/proofs/Little.lean",
+                "checkerUrl": "checks/Fermat_little_statement--Fermat_Proofs_little.lean",
+                "auditUrl": "checks/Fermat_little_statement--Fermat_Proofs_little.json",
+                "command": "lake env lean --json \"dist/fermat/checks/Fermat_little_statement--Fermat_Proofs_little.lean\"",
+                "proofSha256": "824b62109b844117a195bfdade9f84c61998dbc8a414b34f65e9d2fa5ddc1775",
+                "wallMs": 1650
               }
             ],
             "statement": true,

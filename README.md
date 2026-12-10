@@ -120,10 +120,10 @@ Open **http://127.0.0.1:8767/**. On macOS or Ubuntu, use `python3` if that is
 your Python command. With the server running:
 
 - every play button checks its proof file with Lean;
-- **Edit Lean** (or **Edit**, for Markdown) in a cell's top-right corner opens
+- **Edit Lean** (or **Edit**, for HTML) in a cell's top-right corner opens
   it; what you type is saved to `Paper.md` as you type, and Lean recomputes the
   boxes under the editor. **Done** or Esc closes it; **Revert** undoes the edit;
-- **+ Definition**, **+ Conjecture**, **+ Markdown** and **+ Lean** add cells;
+- **+ HTML**, **+ Definition**, **+ Conjecture** and **+ Lean** add cells;
   cells can be moved and removed.
 
 You can equally edit `Paper.md` in your own editor and reload the page.

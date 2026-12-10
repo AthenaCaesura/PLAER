@@ -26,9 +26,9 @@ import Mathlib.Data.Nat.Basic
 import Dictionary.Statements
 ```
 
-Write notes in Markdown, with $...$ for mathematics. Every Lean declaration
-becomes a box. Add more with the **+ Markdown**, **+ Definition**, **+ Conjecture**
-and **+ Lean** buttons between boxes.
+Write notes in HTML or Markdown, with `$…$` around mathematics. Every Lean
+declaration becomes a box. Add more with the **+ HTML**, **+ Definition**,
+**+ Conjecture** and **+ Lean** buttons between boxes.
 
 ```lean
 /-- Adding zero -/

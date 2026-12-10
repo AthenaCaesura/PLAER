@@ -1,12 +1,12 @@
 {
-  "built_at": "2026-12-10T18:04:15.880947+00:00",
+  "built_at": "2026-12-10T18:41:48.870529+00:00",
   "project": "blockletdistance",
   "lean_version": "4.35.0",
   "paper": "examples/BlockletDistance/Paper.md",
   "source": "examples/BlockletDistance/Statements.lean",
   "paper_sha256": "9279e23eb2fd1bae86d67ce6030458c57f9e9571685220cd03798028f48fa4d9",
   "source_sha256": "f73a9cd90227eb9bd2d5a0994fb47f43bd3c19d10b56b3c2f07326b0c42bc635",
-  "document_sha256": "743afdae2a11840403a56e9042b16a1c8e7e2b8bf355447f324ea38370adbdac",
+  "document_sha256": "c378804797016b70ab935c0260a03888dcfc497176458d924067fcf00743e45d",
   "engine_fingerprint": "15347dd7736aff69f25a9f4bca854dc34adadf19f02e741bcd7b6d4b78988730",
   "latex_generated_by": "Plaer/Latex and examples/Dictionary (each formula read back by Lean)",
   "state": {
@@ -253,7 +253,7 @@
                 "auditUrl": "checks/BlockletDistance_witness_statement--BlockletDistance_Proofs_witness.json",
                 "command": "lake env lean --json \"dist/blockletdistance/checks/BlockletDistance_witness_statement--BlockletDistance_Proofs_witness.lean\"",
                 "proofSha256": "b8e96bb4c26ecbaff2e9f3112193a165d6feaab35bc41b90c3537bd149e082c2",
-                "wallMs": 20733
+                "wallMs": 13136
               }
             ],
             "statement": true,
